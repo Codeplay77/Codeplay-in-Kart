@@ -49,6 +49,8 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
 - **Todos os modelos 3D são gerados por scripts do Blender** (`tools/blender/`), reproduzíveis e fáceis de estender.
 - **Áudio**: motores com marchas a partir de loops gravados, trilha com transições suaves e efeitos sonoros CC0.
 
+**[Baixar no CodePlay](https://codeplay.com.br/aplicativos/4ea2b1a3-51f6-4c79-913b-8e69954f6910/codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)** · [Guia passo a passo](https://codeplay.com.br/guias/baixar-e-jogar-codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)
+
 ## Como jogar
 
 1. Instale o [Godot 4.7](https://godotengine.org/) (versão padrão, sem .NET).
