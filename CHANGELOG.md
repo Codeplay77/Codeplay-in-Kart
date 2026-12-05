@@ -3,7 +3,7 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
-## [Não lançado]
+## [0.2.0] - 2026-12-05
 
 ### Adicionado
 
@@ -41,6 +41,7 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`M
 - O próprio Orbe podia acertar quem o lançou quando estava com turbo.
 - Depois de cruzar a chegada, o kart do jogador (no piloto automático) ainda disparava o item que tinha na mão.
 - Pilotos da IA podiam ter o mesmo nome do jogador, somando os pontos da copa juntos.
+- Placas de seta da cidade do lado direito da pista apontavam para trás.
 - O motor ficava mudo ao acelerar durante a contagem regressiva.
 
 ## [0.1.1] - 2026-11-08

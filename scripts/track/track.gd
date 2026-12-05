@@ -821,6 +821,7 @@ func _decorate() -> void:
 	# Props à beira da pista virados para os pilotos: [prop, espaçamento, distância extra].
 	for rs: Array in theme.get("roadside", []):
 		var xfs: Array[Transform3D] = []
+		var xfs_right: Array[Transform3D] = [] # lado direito usa o modelo espelhado (seta para a frente)
 		var n := int(length / float(rs[1]))
 		for i in n:
 			var xf := sample((i + 0.5) * float(rs[1]))
@@ -832,8 +833,9 @@ func _decorate() -> void:
 			var face := -xf.basis.x * side
 			face.y = 0.0
 			face = face.normalized()
-			xfs.append(Transform3D(Basis(Vector3.UP.cross(face), Vector3.UP, face), p))
+			(xfs if side < 0.0 else xfs_right).append(Transform3D(Basis(Vector3.UP.cross(face), Vector3.UP, face), p))
 		scatter(rs[0], xfs, true, 350.0, {}, true)
+		scatter(rs[0], xfs_right, true, 350.0, {}, true, true)
 	if theme.has("city"):
 		_build_city(theme.city)
 	if not theme.start_props:
@@ -1237,6 +1239,39 @@ static func _instance_tint(p: Vector3) -> Color:
 	return Color(v * (0.97 + 0.06 * h2), v, v * (1.03 - 0.06 * h2))
 
 
+## Cópia espelhada em X (vértices, normais, tangentes e ordem dos triângulos), para placas com
+## seta: o mesmo modelo virado para a pista apontaria para trás do outro lado.
+static func _mirrored_mesh(mesh: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for i in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(i)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for k in verts.size():
+			verts[k].x = -verts[k].x
+		arr[Mesh.ARRAY_VERTEX] = verts
+		if arr[Mesh.ARRAY_NORMAL] != null:
+			var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			for k in nrm.size():
+				nrm[k].x = -nrm[k].x
+			arr[Mesh.ARRAY_NORMAL] = nrm
+		if arr[Mesh.ARRAY_TANGENT] != null:
+			var tan: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+			for k in range(0, tan.size(), 4):
+				tan[k] = -tan[k]
+				tan[k + 3] = -tan[k + 3]
+			arr[Mesh.ARRAY_TANGENT] = tan
+		if arr[Mesh.ARRAY_INDEX] != null: # (modelos .glb vêm indexados)
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			for k in range(0, idx.size() - 2, 3): # espelhar inverte o lado da face: troca a ordem
+				var t := idx[k + 1]
+				idx[k + 1] = idx[k + 2]
+				idx[k + 2] = t
+			arr[Mesh.ARRAY_INDEX] = idx
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.surface_set_material(i, mesh.surface_get_material(i))
+	return out
+
+
 static func _tinted_mesh(mesh: Mesh, tints: Dictionary) -> Mesh:
 	var copy: Mesh = mesh.duplicate()
 	for i in copy.get_surface_count():
@@ -1270,7 +1305,7 @@ func place_prop(prop: String, xf: Transform3D, align_to_basis := true) -> Node3D
 	return node
 
 
-func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true, vis_range := 420.0, tints := {}, ground_snap := false) -> void:
+func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true, vis_range := 420.0, tints := {}, ground_snap := false, mirror := false) -> void:
 	var path := PROPS + prop + ".glb"
 	if transforms.is_empty() or not ResourceLoader.exists(path):
 		return
@@ -1287,6 +1322,10 @@ func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true,
 		_use_instance_color(mesh)
 		if not tints.is_empty():
 			mesh = _tinted_mesh(mesh, tints)
+		if mirror:
+			mesh = _mirrored_mesh(mesh)
+			var m := Basis.from_scale(Vector3(-1, 1, 1))
+			rel = Transform3D(m, Vector3.ZERO) * rel * Transform3D(m, Vector3.ZERO)
 		parts.append([mesh, rel])
 	root.free()
 	if ground_snap:
