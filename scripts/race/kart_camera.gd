@@ -2,19 +2,21 @@ class_name KartCamera
 extends Camera3D
 
 var target: Kart
-var distance := 5.6
-var height := 2.1
+var distance := 5.0 # mais perto: o kart aparece maior na tela
+var height := 1.9
 var base_fov := 72.0
 
 var _fwd := Vector3.FORWARD
 var _shake := 0.0
+var _boost_fov := 0.0
+var _speed_fov := 72.0
 
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	top_level = true
 	fov = base_fov
-	far = 1500.0
+	far = 3000.0 # alcança o anel de montanhas do horizonte
 	near = 0.1
 
 
@@ -46,7 +48,7 @@ func _update(delta: float, instant: bool) -> void:
 	var dir := _fwd
 	if Input.is_action_pressed("look_back"):
 		dir = -dir
-	var speed_t := clampf(absf(target.forward_speed) / 40.0, 0.0, 1.0)
+	var speed_t := clampf(absf(target.forward_speed) / maxf(target.max_speed, 1.0), 0.0, 1.0) # vale para 50cc a 150cc
 	var cs := Settings.camera_distance_scale()
 	var desired: Vector3 = pos - dir * (distance + speed_t * 0.8) * cs + Vector3.UP * height * lerpf(1.0, cs, 0.6)
 	var look: Vector3 = pos + dir * 4.0 + Vector3.UP * 0.9
@@ -61,9 +63,13 @@ func _update(delta: float, instant: bool) -> void:
 		global_position = global_position.lerp(desired, 1.0 - exp(-14.0 * delta))
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta * 2.5)
-		global_position += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * _shake * 0.25
+		# Tremor suave: não muda com o FPS.
+		var t := Time.get_ticks_msec() * 0.001
+		global_position += Vector3(sin(t * 37.0), sin(t * 43.0 + 1.3), sin(t * 29.0 + 2.1)) * _shake * 0.28
 	look_at(look, Vector3.UP)
-	var target_fov := base_fov + clampf(absf(target.forward_speed) / 40.0, 0.0, 1.0) * 6.0
-	if target.is_boosting():
-		target_fov += 10.0
-	fov = target_fov if instant else lerpf(fov, target_fov, 1.0 - exp(-4.0 * delta))
+	# Turbo: abre rápido e fecha devagar, mais forte no mini-turbo nível 3.
+	var boost_goal := (7.0 + 5.0 * target.boost_power) if target.is_boosting() else 0.0
+	_boost_fov = boost_goal if instant else lerpf(_boost_fov, boost_goal, 1.0 - exp(-(10.0 if boost_goal > _boost_fov else 3.0) * delta))
+	var target_fov := base_fov + speed_t * 7.0
+	_speed_fov = target_fov if instant else lerpf(_speed_fov, target_fov, 1.0 - exp(-4.0 * delta))
+	fov = _speed_fov + _boost_fov

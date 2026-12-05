@@ -1,8 +1,13 @@
 class_name Effects
 extends RefCounted
 
+static var _puff_material: StandardMaterial3D
+static var _puff_scale: CurveTexture
+static var _puff_alpha: GradientTexture1D
 
-static func burst(parent: Node, pos: Vector3, color: Color, amount := 48) -> void:
+
+## `impact`: explosão de verdade (clarão de luz + fumaça). Falso = só faíscas (ex.: pegar item).
+static func burst(parent: Node, pos: Vector3, color: Color, amount := 48, impact := true) -> void:
 	if parent == null:
 		return
 	var p := GPUParticles3D.new()
@@ -40,3 +45,111 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 48) -> voi
 	p.global_position = pos
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+	if not impact:
+		return
+	_flash(parent, pos, color)
+	# Nuvem de fumaça/poeira escura junto da explosão.
+	dust_puff(parent, pos - Vector3.UP * 0.3, Color(0.22, 0.2, 0.2), 10, 1.6)
+
+
+## Clarão curto de luz (a explosão ilumina a pista em volta).
+static func _flash(parent: Node, pos: Vector3, color: Color) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = 6.0
+	light.omni_range = 9.0
+	light.shadow_enabled = false
+	parent.add_child(light)
+	light.global_position = pos
+	var tw := light.create_tween()
+	tw.tween_property(light, "light_energy", 0.0, 0.3)
+	tw.tween_callback(light.queue_free)
+
+
+## Emissor de nuvens (poeira/fumaça) com textura irregular, crescimento e fade.
+## `dir` é local ao emissor. Quem chama define a cor depois, em `process_material.color`.
+static func make_puff(amount: int, lifetime: float, size: float, color: Color, vmin: float, vmax: float,
+		dir := Vector3.UP, spread := 40.0) -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = amount
+	p.lifetime = lifetime
+	p.emitting = false
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = dir.normalized()
+	pm.spread = spread
+	pm.initial_velocity_min = vmin
+	pm.initial_velocity_max = vmax
+	pm.gravity = Vector3(0, 0.5, 0)
+	pm.damping_min = 1.2
+	pm.damping_max = 2.4
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.angular_velocity_min = -40.0
+	pm.angular_velocity_max = 40.0
+	pm.scale_min = 0.8
+	pm.scale_max = 1.3
+	pm.scale_curve = _puff_scale_curve()
+	pm.color = color
+	pm.color_ramp = _puff_alpha_ramp()
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	quad.material = _puff_mat()
+	p.draw_pass_1 = quad
+	return p
+
+
+## Explosão única de poeira (pouso, impacto).
+static func dust_puff(parent: Node, pos: Vector3, color: Color, amount := 14, strength := 1.0) -> void:
+	if parent == null:
+		return
+	if Settings.is_mobile():
+		amount = maxi(4, amount / 2)
+	var p := make_puff(amount, 1.1, 0.9, color, 1.5 * strength, 4.0 * strength, Vector3.UP, 80.0)
+	p.one_shot = true
+	p.explosiveness = 0.95
+	parent.add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+
+
+static func _puff_mat() -> StandardMaterial3D:
+	if _puff_material:
+		return _puff_material
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = FxTextures.puff()
+	if not Settings.is_mobile():
+		m.proximity_fade_enabled = true # "partícula suave": não corta seco ao cruzar o chão
+		m.proximity_fade_distance = 0.4
+	_puff_material = m
+	return m
+
+
+static func _puff_scale_curve() -> CurveTexture:
+	if _puff_scale:
+		return _puff_scale
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, 0.35))
+	c.add_point(Vector2(1.0, 1.8))
+	_puff_scale = CurveTexture.new()
+	_puff_scale.curve = c
+	return _puff_scale
+
+
+static func _puff_alpha_ramp() -> GradientTexture1D:
+	if _puff_alpha:
+		return _puff_alpha
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0.0))
+	g.set_color(1, Color(1, 1, 1, 0.0))
+	g.add_point(0.1, Color(1, 1, 1, 0.75))
+	_puff_alpha = GradientTexture1D.new()
+	_puff_alpha.gradient = g
+	return _puff_alpha

@@ -18,6 +18,7 @@ const BASE := {
 	"rail_color": Color(0.78, 0.8, 0.84), "rail_glow": Color(0, 0, 0),
 	"hill_base": 14.0, "hill_var": 22.0, "noise_amp": 3.5,
 	"liquid": "", "liquid_level": -2.5,
+	"dust_color": Color(0.55, 0.45, 0.32), # poeira levantada pelas rodas fora do asfalto
 	"lamps": false, "kart_lights": false,
 	"start_props": true,
 	"scatter": [],
@@ -37,7 +38,9 @@ const THEMES := {
 		],
 	},
 	"desert": {
+		"horizon_min": 40.0, "horizon_max": 120.0,
 		"label": "Deserto",
+		"dust_color": Color(0.86, 0.7, 0.48),
 		"sky": "kloofendal_43d_clear_puresky", "sun_color": Color(1.0, 0.93, 0.8), "sun_energy": 2.0,
 		"sun_pitch": -42.0, "sun_yaw": 40.0,
 		"fog_color": Color(0.96, 0.84, 0.66), "fog_density": 0.0016,
@@ -58,7 +61,9 @@ const THEMES := {
 		],
 	},
 	"beach": {
+		"horizon": false, # o mar já é o horizonte
 		"label": "Praia",
+		"dust_color": Color(0.9, 0.82, 0.66),
 		"sky": "qwantani_noon_puresky", "sun_color": Color(1.0, 0.97, 0.9), "sun_energy": 1.9,
 		"sun_pitch": -52.0, "sun_yaw": -60.0,
 		"fog_color": Color(0.75, 0.86, 0.96), "fog_density": 0.0009, "saturation": 1.2,
@@ -76,7 +81,9 @@ const THEMES := {
 		],
 	},
 	"autumn": {
+		"fog_height_density": 0.03,
 		"label": "Outono",
+		"dust_color": Color(0.5, 0.36, 0.22),
 		"sky": "qwantani_dusk_2_puresky", "sky_energy": 0.5, "sun_color": Color(1.0, 0.72, 0.45), "sun_energy": 1.6,
 		"sun_pitch": -18.0, "sun_yaw": -100.0,
 		"fog_color": Color(0.92, 0.7, 0.5), "fog_density": 0.0018,
@@ -95,13 +102,15 @@ const THEMES := {
 		],
 	},
 	"snow": {
+		"horizon_snow": true, "horizon_min": 90.0, "horizon_max": 240.0,
 		"label": "Neve",
+		"dust_color": Color(0.93, 0.96, 1.0),
 		"sky": "snow_field_puresky", "sky_energy": 0.55, "sun_color": Color(0.96, 0.97, 1.0), "sun_energy": 1.5,
 		"sun_pitch": -30.0, "sun_yaw": 70.0, "exposure": 0.95,
 		"fog_color": Color(0.86, 0.9, 0.97), "fog_density": 0.002, "saturation": 1.0,
 		"ground_a": "snow_02@1k", "tint_a": Color(0.98, 0.99, 1.0), "scale_a": 0.12,
 		"ground_b": "rock_ground@1k", "tint_b": Color(0.82, 0.86, 0.95), "scale_b": 0.15,
-		"road": "asphalt_snow@1k", "road_tint": Color(0.95, 0.96, 1.0),
+		"road": "asphalt_snow@1k", "road_tint": Color(0.95, 0.96, 1.0), "road_normal": 0.5, "road_rubber": 0.1, "road_soften": 0.5,
 		"curb_a": Color(0.1, 0.35, 0.9), "curb_b": Color(0.97, 0.97, 1.0),
 		"hill_base": 26.0, "hill_var": 34.0, "noise_amp": 4.0,
 		"scatter": [
@@ -112,7 +121,9 @@ const THEMES := {
 		],
 	},
 	"canyon": {
+		"horizon_min": 80.0, "horizon_max": 200.0,
 		"label": "Cânion",
+		"dust_color": Color(0.78, 0.45, 0.32),
 		"sky": "kloofendal_48d_partly_cloudy_puresky", "sky_energy": 0.85, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 1.9,
 		"sun_pitch": -38.0, "sun_yaw": 150.0,
 		"fog_color": Color(0.92, 0.72, 0.56), "fog_density": 0.0014,
@@ -131,14 +142,16 @@ const THEMES := {
 		],
 	},
 	"night": {
+		"horizon": false, # cercada de prédios
 		"label": "Noite",
+		"dust_color": Color(0.22, 0.22, 0.3),
 		"sky": "qwantani_night_puresky", "sky_energy": 0.07, "ambient": 1.3,
 		"sun_color": Color(0.6, 0.7, 1.0), "sun_energy": 0.35, "sun_pitch": -50.0, "sun_yaw": 30.0,
 		"fog_color": Color(0.09, 0.06, 0.17), "fog_density": 0.0042, "fog_aerial": 0.35,
-		"exposure": 1.35, "saturation": 1.2, "glow": 0.75,
+		"exposure": 1.15, "saturation": 1.2, "glow": 0.75,
 		"ground_a": "concrete_pavement@1k", "tint_a": Color(0.62, 0.62, 0.7), "scale_a": 0.12,
 		"ground_b": "concrete_pavement@1k", "tint_b": Color(0.55, 0.55, 0.62), "scale_b": 0.2,
-		"road_tint": Color(1.1, 1.1, 1.2),
+		"road_tint": Color(1.1, 1.1, 1.2), "road_roughness": 0.55, "ssr": true, # asfalto úmido: reflete os neons
 		"curb_a": Color(0.95, 0.1, 0.65), "curb_b": Color(0.1, 0.85, 0.95), "curb_glow": 0.45,
 		"line_color": Color(0.3, 0.9, 1.0), "line_glow": 1.0,
 		"rail_color": Color(0.25, 0.25, 0.3), "rail_glow": Color(0.0, 0.85, 1.0),
@@ -155,7 +168,9 @@ const THEMES := {
 		"roadside": [["neon_sign", 85.0, 1.6]],
 	},
 	"moor": {
+		"fog_sky": 0.45, "fog_height_density": 0.025,
 		"label": "Charneca",
+		"dust_color": Color(0.5, 0.5, 0.45),
 		"sky": "kloofendal_28d_misty_puresky", "sky_energy": 0.6, "sun_color": Color(0.9, 0.92, 0.95), "sun_energy": 1.1,
 		"sun_pitch": -35.0, "sun_yaw": -20.0, "ambient": 1.0,
 		"fog_color": Color(0.74, 0.78, 0.8), "fog_density": 0.0065, "fog_aerial": 0.9, "saturation": 0.95,
@@ -173,7 +188,10 @@ const THEMES := {
 		],
 	},
 	"volcano": {
+		"volcano": true,
+		"fog_sky": 0.6, "fog_height_density": 0.04,
 		"label": "Vulcão",
+		"dust_color": Color(0.28, 0.24, 0.24),
 		"sky": "industrial_sunset_02_puresky", "sky_energy": 0.38, "ambient": 1.1,
 		"sun_color": Color(1.0, 0.5, 0.3), "sun_energy": 1.4, "sun_pitch": -16.0, "sun_yaw": -150.0,
 		"fog_color": Color(0.4, 0.17, 0.1), "fog_density": 0.003, "fog_aerial": 0.5, "glow": 0.8,

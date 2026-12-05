@@ -12,6 +12,7 @@ var wheel_radii: Array[float] = []
 var front_pivots: Array[Node3D] = []
 var rear_wheel_sockets: Array[Node3D] = []
 var exhaust_sockets: Array[Node3D] = []
+var _no_shadow: Array[Node3D] = [] # rodas e aerofólio: muitos draw calls de sombra por pouco efeito
 var steering_wheel: Node3D
 var driver_head: Node3D
 var _steering_rest := Basis.IDENTITY
@@ -28,6 +29,7 @@ func build(cfg: Dictionary) -> void:
 	front_pivots.clear()
 	rear_wheel_sockets.clear()
 	exhaust_sockets.clear()
+	_no_shadow.clear()
 	steering_wheel = null
 	driver_head = null
 
@@ -57,6 +59,7 @@ func build(cfg: Dictionary) -> void:
 		if is_left:
 			wheel.rotation.y = PI
 		spin.add_child(wheel)
+		_no_shadow.append(wheel)
 		wheel_spins.append(spin)
 		wheel_radii.append(NOMINAL_WHEEL_RADIUS * absf(socket.scale.x))
 		if is_front:
@@ -70,6 +73,7 @@ func build(cfg: Dictionary) -> void:
 		var sp := _instance(spoiler_def.scene)
 		if sp:
 			spoiler_socket.add_child(sp)
+			_no_shadow.append(sp)
 
 	var driver_socket := _find(body, "socket_driver")
 	if driver_socket:
@@ -77,6 +81,8 @@ func build(cfg: Dictionary) -> void:
 		if drv == null:
 			drv = _fallback_driver()
 		driver_socket.add_child(drv)
+		if Settings.is_mobile():
+			_no_shadow.append(drv)
 		driver_head = _find(drv, "driver_head")
 		if driver_head:
 			_head_rest = driver_head.basis
@@ -95,7 +101,8 @@ func build(cfg: Dictionary) -> void:
 func apply_colors(cfg: Dictionary) -> void:
 	config.merge(cfg, true)
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var shadow := not _no_shadow.any(func(r: Node3D) -> bool: return r == mi or r.is_ancestor_of(mi))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mi.mesh == null:
 			continue
 		for i in mi.mesh.get_surface_count():

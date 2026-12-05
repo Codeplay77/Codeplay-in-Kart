@@ -126,7 +126,7 @@ func _process(delta: float) -> void:
 			_gear -= 1
 			_shift_cooldown = 0.3
 	var in_gear := clampf((spd - _gear * GEAR_SPEED) / GEAR_SPEED, 0.0, 1.0)
-	_throttle = lerpf(_throttle, clampf(absf(kart.in_throttle), 0.0, 1.0), 1.0 - exp(-8.0 * delta))
+	_throttle = lerpf(_throttle, clampf(absf(kart.rev_throttle), 0.0, 1.0), 1.0 - exp(-8.0 * delta))
 	var target := 0.08 + in_gear * 0.52 + _gear * 0.065 + _throttle * 0.12
 	if kart.is_boosting():
 		target += 0.15
@@ -187,15 +187,15 @@ func _synth(delta: float) -> void:
 	var spd := absf(kart.forward_speed)
 	var gear := floorf(spd / GEAR_SPEED)
 	var in_gear := fmod(spd, GEAR_SPEED) / GEAR_SPEED
-	var target := 46.0 + in_gear * 58.0 + gear * 9.0 + kart.in_throttle * 10.0
+	var target := 46.0 + in_gear * 58.0 + gear * 9.0 + kart.rev_throttle * 10.0
 	if kart.is_boosting():
 		target += 25.0
 	if not kart.grounded:
-		target += 20.0 * kart.in_throttle
+		target += 20.0 * kart.rev_throttle
 	_freq = lerpf(_freq, target, 1.0 - exp(-10.0 * delta))
 	var squeal_target := 0.09 if (kart.drift_dir != 0 and kart.grounded and _skid == null) else 0.0
 	_squeal = lerpf(_squeal, squeal_target, 1.0 - exp(-12.0 * delta))
-	var amp := 0.22 + kart.in_throttle * 0.12
+	var amp := 0.22 + kart.rev_throttle * 0.12
 	var n := _playback.get_frames_available()
 	for i in n:
 		_phase = fmod(_phase + _freq / RATE, 1.0)

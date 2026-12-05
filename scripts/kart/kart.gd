@@ -34,6 +34,9 @@ var turn_rate := 2.2
 var offroad_factor := 0.6
 var speed_multiplier := 1.0
 var class_speed := 1.0
+var rev_throttle := 0.0
+var last_hit_by: Kart # quem lançou o item que acertou este kart (para o "ACERTOU!" do HUD)
+var dust_color := Color(0.5, 0.42, 0.3) # poeira do fora-de-pista; definida pelo tema da pista
 
 var controller: Object
 var control_enabled := false
@@ -80,6 +83,12 @@ var _visual_basis := Basis.IDENTITY
 var _fx_sparks: Array[GPUParticles3D] = []
 var _fx_boost: Array[GPUParticles3D] = []
 var _fx_dust: Array[GPUParticles3D] = []
+var _fx_flames: Array[Node3D] = []
+var _fx_flame_light: OmniLight3D
+var _flame := 0.0 # 0..1, acompanha o turbo com subida/descida suave
+var _contact_shadow: Decal
+var _air_peak := 0.0
+var _was_grounded_fx := true
 
 
 func _init() -> void:
@@ -156,9 +165,10 @@ func apply_boost(duration: float, power: float) -> void:
 	boosted.emit(self)
 
 
-func hit() -> void:
+func hit(by: Kart = null) -> void:
 	if spin_time > 0.0:
 		return
+	last_hit_by = by
 	spin_time = 1.3
 	_cancel_drift(false)
 	boost_time = 0.0
@@ -186,6 +196,7 @@ func get_forward() -> Vector3:
 func _physics_process(delta: float) -> void:
 	if controller and controller.has_method("update"):
 		controller.update(self, delta)
+	rev_throttle = in_throttle # o som do motor acelera mesmo parado no grid
 	if not control_enabled:
 		in_throttle = 0.0
 		in_brake = 0.0
@@ -393,7 +404,7 @@ func _update_visual(delta: float) -> void:
 	if drift_dir != 0:
 		steer_vis = clampf(drift_dir * 0.6 + in_steer * 0.4, -1.0, 1.0)
 	visual.animate(delta, forward_speed, steer_vis)
-	_update_fx()
+	_update_fx(delta)
 
 
 func _setup_fx() -> void:
@@ -402,32 +413,119 @@ func _setup_fx() -> void:
 	_fx_sparks.clear()
 	_fx_boost.clear()
 	_fx_dust.clear()
+	for f in _fx_flames:
+		f.queue_free()
+	_fx_flames.clear()
+	if _fx_flame_light:
+		_fx_flame_light.queue_free()
+		_fx_flame_light = null
+	if _contact_shadow:
+		_contact_shadow.queue_free()
+	# Sombra de contato: escurece o chão logo abaixo do kart (no celular não há SSAO e o kart parecia flutuar).
+	_contact_shadow = Decal.new()
+	_contact_shadow.texture_albedo = _soft_dot_texture()
+	_contact_shadow.modulate = Color(0, 0, 0, 0.6)
+	_contact_shadow.size = Vector3(1.7, 0.6, 2.5)
+	_contact_shadow.position.y = -0.1 # caixa de -0.4 a +0.2 m: pega o chão e a base dos pneus, não a carroceria
+	_contact_shadow.upper_fade = 0.5
+	_contact_shadow.lower_fade = 0.5
+	visual.add_child(_contact_shadow)
 	for s: Node3D in visual.rear_wheel_sockets:
 		var sp := _make_particles(36, 0.22, 0.055, Vector3(0, 1.4, 1), 2.5, 5.5, -14.0)
+		_streak(sp)
 		s.add_child(sp)
 		sp.position = Vector3(0, -0.24, 0.1)
 		_fx_sparks.append(sp)
-		var dust := _make_particles(24, 0.7, 0.35, Vector3(0, 1, 1), 1.0, 2.5, 1.0)
-		(dust.process_material as ParticleProcessMaterial).color = Color(0.45, 0.36, 0.22, 0.55)
-		(dust.process_material as ParticleProcessMaterial).scale_min = 0.6
-		(dust.process_material as ParticleProcessMaterial).scale_max = 1.6
+		var dust := Effects.make_puff(24 if Settings.is_mobile() else 60, 1.1, 1.0, dust_color, 1.0, 2.6, Vector3(0, 0.8, 1), 35.0)
 		s.add_child(dust)
 		dust.position = Vector3(0, -0.24, 0.15)
 		_fx_dust.append(dust)
 	for e: Node3D in visual.get_exhaust_points():
-		var fl := _make_particles(40, 0.22, 0.16, Vector3(0, 0.15, 1), 3.0, 6.0, 0.0)
+		var fl := _make_particles(48, 0.16, 0.2, Vector3(0, 0.05, 1), 4.0, 7.0, 0.0)
+		fl.local_coords = true # línguas de fogo presas ao bocal, mesmo em alta velocidade
 		var pm := fl.process_material as ParticleProcessMaterial
+		pm.spread = 8.0
 		var grad := Gradient.new()
-		grad.set_color(0, Color(0.6, 0.85, 4.0, 1.0))
-		grad.set_color(1, Color(4.0, 0.9, 0.1, 0.0))
-		grad.add_point(0.35, Color(4.0, 2.2, 0.4, 1.0))
+		grad.set_color(0, Color(2.0, 1.15, 0.3, 0.8))
+		grad.add_point(0.3, Color(1.7, 0.55, 0.06, 0.6))
+		grad.set_color(2, Color(1.2, 0.2, 0.02, 0.0))
 		var gt := GradientTexture1D.new()
 		gt.gradient = grad
 		pm.color_ramp = gt
+		var sc := Curve.new() # afina na ponta
+		sc.add_point(Vector2(0, 1.0))
+		sc.add_point(Vector2(1, 0.35))
+		var sct := CurveTexture.new()
+		sct.curve = sc
+		pm.scale_curve = sct
 		pm.scale_min = 0.8
-		pm.scale_max = 1.5
+		pm.scale_max = 1.3
+		((fl.draw_pass_1 as QuadMesh).material as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		e.add_child(fl)
 		_fx_boost.append(fl)
+		var flame := _make_flame()
+		e.add_child(flame)
+		flame.basis = _socket_to_visual(e).basis.orthonormalized().inverse() # aponta pra trás do kart, seja qual for a rotação do soquete
+		_fx_flames.append(flame)
+	if not _fx_flames.is_empty() and not Settings.is_mobile():
+		_fx_flame_light = OmniLight3D.new()
+		_fx_flame_light.light_color = Color(1.0, 0.55, 0.2)
+		_fx_flame_light.omni_range = 3.0
+		_fx_flame_light.light_energy = 0.0
+		_fx_flame_light.visible = false
+		_fx_flames[0].get_parent().add_child(_fx_flame_light)
+		_fx_flame_light.basis = _fx_flames[0].basis
+		_fx_flame_light.position = _fx_flames[0].basis.z * 0.4
+
+
+## Faíscas como riscos brilhantes alinhados à velocidade, em vez de bolinhas.
+func _streak(p: GPUParticles3D) -> void:
+	var pm := p.process_material as ParticleProcessMaterial
+	pm.particle_flag_align_y = true
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 1.0))
+	sc.add_point(Vector2(1, 0.2))
+	var sct := CurveTexture.new()
+	sct.curve = sc
+	pm.scale_curve = sct
+	var quad := p.draw_pass_1 as QuadMesh
+	quad.size = Vector2(0.025, 0.28)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/fx/spark_streak.gdshader")
+	m.set_shader_parameter("dot_tex", _soft_dot_texture())
+	quad.material = m
+
+
+static var _flame_mesh: CylinderMesh
+func _make_flame() -> Node3D:
+	if _flame_mesh == null:
+		_flame_mesh = CylinderMesh.new()
+		_flame_mesh.top_radius = 0.03
+		_flame_mesh.bottom_radius = 0.1
+		_flame_mesh.height = 1.0
+		_flame_mesh.radial_segments = 12
+		_flame_mesh.rings = 8
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/fx/exhaust_flame.gdshader")
+		_flame_mesh.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = _flame_mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.rotation.x = PI / 2.0 # eixo Y do cilindro -> +Z (traseira); ponta fina pra trás
+	mi.position.z = 0.5 # base no bocal
+	var holder := Node3D.new() # escala comprimento/largura no eixo do kart
+	holder.add_child(mi)
+	holder.visible = false
+	return holder
+
+
+## Transformação do soquete relativa ao Visual (funciona antes de entrar na árvore).
+func _socket_to_visual(n: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	while n and n != visual:
+		t = n.transform * t
+		n = n.get_parent() as Node3D
+	return t
 
 
 func _make_particles(amount: int, lifetime: float, size: float, dir: Vector3, vmin: float, vmax: float, grav: float) -> GPUParticles3D:
@@ -478,7 +576,7 @@ static func _soft_dot_texture() -> Texture2D:
 	return _dot_tex
 
 
-func _update_fx() -> void:
+func _update_fx(delta: float) -> void:
 	var sparks_on := drift_dir != 0 and grounded and drift_level > 0
 	for sp in _fx_sparks:
 		sp.emitting = sparks_on
@@ -487,6 +585,37 @@ func _update_fx() -> void:
 	var boost_on := boost_time > 0.0
 	for fl in _fx_boost:
 		fl.emitting = boost_on
+	# Chama: acende rápido, apaga um pouco mais devagar; mais longa com turbo mais forte.
+	_flame = move_toward(_flame, (0.75 + 0.25 * boost_power) if boost_on else 0.0, delta * (10.0 if boost_on else 4.0))
+	var pulse := 1.0 + 0.12 * sin(Time.get_ticks_msec() * 0.031 + get_instance_id())
+	for f in _fx_flames:
+		f.visible = _flame > 0.01
+		if f.visible:
+			var w := 0.5 + 0.5 * _flame
+			f.scale = Vector3(w, w, maxf(_flame * 1.15 * pulse, 0.01))
+	if _fx_flame_light:
+		_fx_flame_light.visible = _flame > 0.01
+		_fx_flame_light.light_energy = 2.2 * _flame * pulse
+	var speed_t := clampf(absf(forward_speed) / maxf(max_speed, 1.0), 0.0, 1.0)
 	var dust_on := grounded and surface == "grass" and absf(forward_speed) > 5.0
+	# No asfalto só há fumaça de pneu: drift, rodada ou arrancada com turbo.
+	var smoke_on := grounded and surface == "road" and (drift_dir != 0 or spin_time > 0.0 or (boost_time > 0.0 and speed_t > 0.5))
+	var puff_color := dust_color
+	var puff_ratio := 0.35 + 0.65 * speed_t
+	if smoke_on:
+		puff_color = dust_color.lerp(Color(0.8, 0.8, 0.84), 0.45)
+		puff_color.a = 0.55
+		puff_ratio = 0.5 if drift_dir == 0 else 0.4 + 0.2 * drift_level
 	for d in _fx_dust:
-		d.emitting = dust_on
+		d.emitting = dust_on or smoke_on
+		d.amount_ratio = puff_ratio
+		(d.process_material as ParticleProcessMaterial).color = puff_color
+	# Pouso depois de um salto: nuvem de poeira em volta do kart.
+	if not grounded:
+		_air_peak = maxf(_air_peak, air_time)
+	elif not _was_grounded_fx:
+		if _air_peak > 0.25 and get_parent():
+			var strength := clampf(_air_peak, 0.3, 1.4)
+			Effects.dust_puff(get_parent(), global_position - ground_normal * RADIUS, dust_color.lerp(Color(0.8, 0.8, 0.8), 0.25), 12, strength)
+		_air_peak = 0.0
+	_was_grounded_fx = grounded

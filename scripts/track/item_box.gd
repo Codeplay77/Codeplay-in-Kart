@@ -3,6 +3,7 @@ extends Area3D
 const RESPAWN_TIME := 2.5
 
 var _mesh: Node3D
+var _label: Label3D
 var _active := true
 var _t := 0.0
 var _respawn := 0.0
@@ -22,22 +23,14 @@ func _ready() -> void:
 	var cube := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(1.0, 1.0, 1.0)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.35, 0.8, 1.0, 0.35)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.metallic = 0.3
-	m.roughness = 0.05
-	m.rim_enabled = true
-	m.rim = 1.0
-	m.emission_enabled = true
-	m.emission = Color(0.2, 0.55, 1.0)
-	m.emission_energy_multiplier = 0.6
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/fx/item_box.gdshader")
 	bm.material = m
 	cube.mesh = bm
 	cube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_mesh.add_child(cube)
 	var label := Label3D.new()
+	_label = label
 	label.text = "?"
 	label.font_size = 160
 	label.pixel_size = 0.004
@@ -55,6 +48,10 @@ func _process(delta: float) -> void:
 	_t += delta
 	_mesh.rotation = Vector3(0.4, _t * 1.4, 0.25)
 	_mesh.position.y = sin(_t * 2.0) * 0.15
+	# O "?" pulsa de leve e muda de brilho, como se estivesse respirando.
+	var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+	_label.scale = Vector3.ONE * (1.0 + 0.08 * pulse)
+	_label.modulate = Color(1.0, 0.85 + 0.12 * pulse, 0.3 + 0.2 * pulse)
 	if not _active:
 		_respawn -= delta
 		var s := clampf(1.0 - _respawn / 0.4, 0.0, 1.0) if _respawn < 0.4 else 0.0
@@ -69,6 +66,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	var kart := body as Kart
 	_active = false
+	Effects.burst(get_parent(), global_position, Color(0.4, 0.85, 1.0), 26, false)
 	_respawn = RESPAWN_TIME
 	_mesh.scale = Vector3.ONE * 0.001
 	if kart.item == "":

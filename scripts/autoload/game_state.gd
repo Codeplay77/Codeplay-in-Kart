@@ -121,6 +121,7 @@ func start_cup(cup_id: String, class_idx: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var names := RaceManager.AI_NAMES.duplicate()
+	names.erase(player_name()) # pontos da copa são somados por nome
 	names.shuffle()
 	var roster: Array = []
 	for i in 7:

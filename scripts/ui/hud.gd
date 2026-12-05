@@ -45,6 +45,7 @@ func _ready() -> void:
 	race.player.item_changed.connect(func(_k: Kart, item: String) -> void: _item_icon.set_item(item))
 	race.player.drift_level_changed.connect(_on_drift_level)
 	race.player.got_hit.connect(func(_k: Kart) -> void: _flash("OPA!", Color(1, 0.4, 0.3)))
+	race.player_scored.connect(func(_k: Kart) -> void: _flash("ACERTOU!", Color(0.45, 1.0, 0.5)))
 
 
 func _build() -> void:
@@ -261,12 +262,29 @@ func _on_lap(k: Kart, lap: int) -> void:
 	if k != race.player:
 		return
 	if not k.lap_times.is_empty():
-		_best_lap = minf(_best_lap, k.lap_times[-1])
-		_best.text = "MELHOR VOLTA %s" % UITheme.format_time(_best_lap)
+		_show_lap_time(k.lap_times[-1])
 	if lap == race.laps:
 		_flash("VOLTA FINAL!", UITheme.ACCENT_2, 1.6)
 	elif lap > 1:
 		_flash("VOLTA %d" % lap, UITheme.TEXT, 1.2)
+
+
+## Tempo da volta que acabou e a diferença para a melhor (verde = mais rápida); depois volta a mostrar a melhor.
+func _show_lap_time(t: float) -> void:
+	var text := "VOLTA %s" % UITheme.format_time(t)
+	var color := UITheme.TEXT
+	if _best_lap < INF:
+		var d := t - _best_lap
+		text += "  %s%.2f" % ["+" if d >= 0.0 else "−", absf(d)]
+		color = Color(1.0, 0.45, 0.4) if d >= 0.0 else Color(0.45, 1.0, 0.5)
+	_best_lap = minf(_best_lap, t)
+	_best.text = text
+	_best.label_settings.font_color = color
+	var best_text := "MELHOR VOLTA %s" % UITheme.format_time(_best_lap)
+	get_tree().create_timer(4.0).timeout.connect(func() -> void:
+		if is_instance_valid(_best) and _best.text == text:
+			_best.text = best_text
+			_best.label_settings.font_color = UITheme.MUTED)
 
 
 func _on_drift_level(_k: Kart, level: int) -> void:
@@ -288,6 +306,15 @@ func _flash(text: String, color: Color, duration := 1.0) -> void:
 	_msg_tween.tween_interval(duration)
 	_msg_tween.tween_property(_message, "modulate:a", 0.0, 0.25)
 	_msg_tween.tween_callback(func() -> void: _message.text = "")
+
+
+## No celular, ligação ou notificação tira o foco do app: pausa a corrida em vez de seguir sem o jogador.
+func _notification(what: int) -> void:
+	if not Settings.is_mobile() or _pause == null:
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if not _pause.visible and race.started and _results == null and _live == null:
+			_toggle_pause()
 
 
 func _build_pause() -> void:

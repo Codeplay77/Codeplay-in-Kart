@@ -8,6 +8,8 @@ var owner_kart: Kart
 var direction := Vector3.FORWARD
 var _age := 0.0
 var _vy := 0.0
+var _core: MeshInstance3D
+var _light: OmniLight3D
 
 
 static func spawn(parent: Node, from: Kart) -> OrbProjectile:
@@ -27,24 +29,90 @@ func _ready() -> void:
 	s.radius = 0.7
 	cs.shape = s
 	add_child(cs)
-	var mi := MeshInstance3D.new()
+	# Núcleo de plasma + halo aditivo + rastro de faíscas + luz que oscila.
+	_core = MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.38
 	sm.height = 0.76
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.4, 1.0, 0.9)
-	m.emission_enabled = true
-	m.emission = Color(0.2, 1.0, 0.85)
-	m.emission_energy_multiplier = 4.0
-	sm.material = m
-	mi.mesh = sm
-	add_child(mi)
-	var light := OmniLight3D.new()
-	light.light_color = Color(0.3, 1.0, 0.9)
-	light.light_energy = 2.0
-	light.omni_range = 5.0
-	add_child(light)
+	sm.radial_segments = 24
+	sm.rings = 12
+	var core_mat := ShaderMaterial.new()
+	core_mat.shader = load("res://scripts/fx/plasma.gdshader")
+	sm.material = core_mat
+	_core.mesh = sm
+	_core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_core)
+	var halo := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 0.62
+	hm.height = 1.24
+	hm.radial_segments = 20
+	hm.rings = 10
+	var halo_mat := ShaderMaterial.new()
+	halo_mat.shader = load("res://scripts/fx/glow_shell.gdshader")
+	hm.material = halo_mat
+	halo.mesh = hm
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(halo)
+	add_child(_make_trail())
+	_light = OmniLight3D.new()
+	_light.light_color = Color(0.3, 1.0, 0.9)
+	_light.light_energy = 2.5
+	_light.omni_range = 6.0
+	add_child(_light)
 	body_entered.connect(_on_body_entered)
+
+
+func _process(delta: float) -> void:
+	_core.rotate_y(delta * 5.0)
+	_core.rotate_x(delta * 3.0)
+	_light.light_energy = 2.5 + sin(_age * 31.0) * 0.5 + sin(_age * 17.0) * 0.4
+
+
+## Faíscas de plasma que ficam para trás no mundo, desenhando o rastro da orbe.
+func _make_trail() -> GPUParticles3D:
+	var p := GPUParticles3D.new()
+	p.amount = 14 if Settings.is_mobile() else 30
+	p.lifetime = 0.35
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.25
+	pm.direction = Vector3.UP
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.4
+	pm.initial_velocity_max = 1.6
+	pm.gravity = Vector3.ZERO
+	pm.scale_min = 0.5
+	pm.scale_max = 1.2
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(1.0, 0.1))
+	var sc := CurveTexture.new()
+	sc.curve = shrink
+	pm.scale_curve = sc
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1.5, 4.0, 4.0, 1.0))
+	grad.set_color(1, Color(0.0, 0.5, 3.0, 0.0))
+	grad.add_point(0.4, Color(0.2, 2.5, 2.2, 0.9))
+	var gt := GradientTexture1D.new()
+	gt.gradient = grad
+	pm.color_ramp = gt
+	p.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.32, 0.32)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_texture = Kart._soft_dot_texture()
+	quad.material = m
+	p.draw_pass_1 = quad
+	p.emitting = true
+	return p
 
 
 func _physics_process(delta: float) -> void:
@@ -87,7 +155,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is Kart and (body != owner_kart or _age > 0.4):
-		(body as Kart).hit()
+	if body is Kart and (body != owner_kart or _age > 1.0):
+		(body as Kart).hit(owner_kart)
 		Effects.burst(get_parent(), global_position, Color(0.3, 1.0, 0.9))
 		queue_free()

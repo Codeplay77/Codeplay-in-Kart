@@ -104,6 +104,18 @@ func prop_shadows() -> bool:
 	return not is_mobile()
 
 
+## Pós-processamento de tela cheia (vinheta, desfoque de velocidade): só no desktop, qualidade Média+.
+func post_fx_enabled() -> bool:
+	return not is_mobile() and quality() >= 1
+
+
+## Multiplicador das partículas de atmosfera (neve, folhas, brasas...). 0 = desligado.
+func ambient_density() -> float:
+	if is_mobile():
+		return [0.0, 0.0, 0.3, 0.45][quality()]
+	return [0.0, 0.5, 1.0, 1.4][quality()]
+
+
 func apply_all() -> void:
 	for section: String in data:
 		for key: String in data[section]:
@@ -178,7 +190,8 @@ func _apply_quality() -> void:
 	var q := quality()
 	var root := get_tree().root
 	root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 2 else Viewport.SCREEN_SPACE_AA_DISABLED
+	root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 0 else Viewport.SCREEN_SPACE_AA_SMAA
+	root.anisotropic_filtering_level = Viewport.ANISOTROPY_16X if q >= 2 else Viewport.ANISOTROPY_8X
 	RenderingServer.directional_shadow_atlas_set_size([2048, 2048, 4096, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([
 		RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW,
@@ -188,7 +201,8 @@ func _apply_quality() -> void:
 		RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][q], true, 0.5, 2, 50, 300)
 	if is_mobile():
 		root.msaa_3d = Viewport.MSAA_DISABLED
-		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if q == 3 else Viewport.SCREEN_SPACE_AA_DISABLED
+		root.anisotropic_filtering_level = Viewport.ANISOTROPY_4X if q >= 2 else Viewport.ANISOTROPY_2X
 		RenderingServer.directional_shadow_atlas_set_size(1024 if q <= 1 else 2048, true)
 		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_HARD)
 
@@ -203,6 +217,7 @@ func apply_environment(env: Environment) -> void:
 	var q := quality()
 	env.ssao_enabled = env.ssao_enabled and q >= 1
 	env.glow_enabled = env.glow_enabled and q >= 1
+	env.ssr_enabled = env.ssr_enabled and q >= 2 and not is_mobile() # só existe no Forward+
 	if is_mobile():
 		env.ssao_enabled = false # (não existe no renderizador mobile)
 		env.glow_enabled = env.glow_enabled and q >= 2

@@ -51,6 +51,7 @@ func _ready() -> void:
 	_build_shoulders()
 	_build_walls()
 	_build_liquid()
+	_build_horizon()
 	_build_lamps()
 	_build_start_line()
 	_layout_features()
@@ -213,6 +214,50 @@ func _extrude(profile: Array, us: Array, v_scale: float, close_loop := true) -> 
 	return st.commit()
 
 
+## Parte visual de um _extrude dividida em trechos de ~60 m. Cada trecho é um objeto: a câmera e as
+## sombras descartam o que está fora de vista, e no celular (limite de 8 luzes por objeto) cada trecho
+## recebe os postes perto dele. Normais saem do perfil, então não há emenda de luz entre trechos.
+func _add_chunks(parent: Node, profile: Array, us: Array, v_scale: float, mat: Material, chunk_len := 60.0) -> void:
+	var count := frames.size()
+	var np := profile.size()
+	var n2: Array[Vector2] = []
+	for k in np:
+		var n := Vector2.ZERO
+		if k > 0:
+			var d: Vector2 = profile[k] - profile[k - 1]
+			n += Vector2(-d.y, d.x).normalized()
+		if k < np - 1:
+			var d: Vector2 = profile[k + 1] - profile[k]
+			n += Vector2(-d.y, d.x).normalized()
+		n2.append(n.normalized())
+	var per := maxi(2, int(chunk_len / _step))
+	var start := 0
+	while start < count:
+		var end := mini(start + per, count) # a linha `count` fecha o laço (volta ao frame 0)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(start, end + 1):
+			var fr := frames[i % count]
+			for k in np:
+				var pr: Vector2 = profile[k]
+				st.set_uv(Vector2(us[k], i * _step * v_scale))
+				st.set_normal((fr.basis.x * n2[k].x + fr.basis.y * n2[k].y).normalized())
+				st.add_vertex(fr.origin + fr.basis.x * pr.x + fr.basis.y * pr.y)
+		for r in end - start:
+			for k in np - 1:
+				var a := r * np + k
+				var c := a + np
+				st.add_index(a); st.add_index(c); st.add_index(c + 1)
+				st.add_index(a); st.add_index(c + 1); st.add_index(a + 1)
+		st.generate_tangents()
+		var mesh := st.commit()
+		mesh.surface_set_material(0, mat)
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		parent.add_child(mi)
+		start = end
+
+
 ## Conjunto de texturas no formato "pasta/id@2k" ou "id@1k" (pasta = id).
 static func tex_paths(set_name: String) -> Dictionary:
 	var res := "2k"
@@ -228,6 +273,25 @@ static func tex_paths(set_name: String) -> Dictionary:
 		"normal": base + "_nor_gl_%s.jpg" % res,
 		"arm": base + "_arm_%s.jpg" % res,
 	}
+
+
+func _road_material(u_width: float) -> Material:
+	var p := tex_paths(theme.road)
+	if not ResourceLoader.exists(p.albedo):
+		return _tex_material(theme.road, theme.road_tint)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/track/road.gdshader")
+	m.set_shader_parameter("road_albedo", load(p.albedo))
+	m.set_shader_parameter("road_normal", load(p.normal))
+	m.set_shader_parameter("road_arm", load(p.arm))
+	m.set_shader_parameter("tint", theme.road_tint)
+	m.set_shader_parameter("edge_dust", theme.dust_color)
+	m.set_shader_parameter("u_width", u_width)
+	m.set_shader_parameter("normal_depth", float(theme.get("road_normal", 1.0)))
+	m.set_shader_parameter("rubber", float(theme.get("road_rubber", 0.22)))
+	m.set_shader_parameter("roughness_mul", float(theme.get("road_roughness", 1.0)))
+	m.set_shader_parameter("grain_soften", float(theme.get("road_soften", 0.0)))
+	return m
 
 
 func _tex_material(set_name: String, tint := Color.WHITE) -> StandardMaterial3D:
@@ -251,6 +315,13 @@ static func stripe_texture(c1: Color, c2: Color) -> ImageTexture:
 	var img := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	img.set_pixel(0, 0, c1); img.set_pixel(1, 0, c1)
 	img.set_pixel(0, 1, c2); img.set_pixel(1, 1, c2)
+	return crisp_texture(img)
+
+
+## Amplia sem borrar as bordas e gera mipmaps: nítido de perto, sem moiré ao longe.
+static func crisp_texture(img: Image, k := 32) -> ImageTexture:
+	img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
 
@@ -266,11 +337,8 @@ func _build_road() -> void:
 	var road_mesh := _extrude(
 		[Vector2(-hw, 0), Vector2(0, 0), Vector2(hw, 0)],
 		[0.0, hw / 6.0, hw / 3.0], 1.0 / 6.0)
-	var asphalt := _tex_material(theme.road, theme.road_tint)
-	road_mesh.surface_set_material(0, asphalt)
-	var road_mi := MeshInstance3D.new()
-	road_mi.mesh = road_mesh
-	road_body.add_child(road_mi)
+	_add_chunks(road_body, [Vector2(-hw, 0), Vector2(0, 0), Vector2(hw, 0)],
+		[0.0, hw / 6.0, hw / 3.0], 1.0 / 6.0, _road_material(hw / 3.0))
 
 	var curb_mat := StandardMaterial3D.new()
 	curb_mat.albedo_texture = stripe_texture(theme.curb_a, theme.curb_b)
@@ -278,7 +346,7 @@ func _build_road() -> void:
 		curb_mat.emission_enabled = true
 		curb_mat.emission_texture = curb_mat.albedo_texture
 		curb_mat.emission_energy_multiplier = float(theme.curb_glow)
-	curb_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	curb_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	curb_mat.roughness = 0.55
 	var curb_w := 1.3
 	for side: float in [-1.0, 1.0]:
@@ -288,11 +356,8 @@ func _build_road() -> void:
 		]
 		if side < 0:
 			prof.reverse()
-		var curb := _extrude(prof, [0.0, 0.0, 0.0, 0.0], 1.0 / 5.0)
-		curb.surface_set_material(0, curb_mat)
-		var cmi := MeshInstance3D.new()
-		cmi.mesh = curb
-		road_body.add_child(cmi)
+		var curb := _extrude(prof, [0.0, 0.0, 0.0, 0.0], 1.0 / 5.0) # só colisão; o visual vai em trechos
+		_add_chunks(road_body, prof, [0.0, 0.0, 0.0, 0.0], 1.0 / 5.0, curb_mat)
 		var line_prof := [Vector2(side * (hw - 0.75), 0.012), Vector2(side * (hw - 0.45), 0.012)]
 		if side < 0:
 			line_prof.reverse()
@@ -624,10 +689,10 @@ func _build_start_line() -> void:
 	for x in 16:
 		for y in 2:
 			img.set_pixel(x, y, Color.WHITE if (x + y) % 2 == 0 else Color(0.05, 0.05, 0.05))
-	var tex := ImageTexture.create_from_image(img)
+	var tex := crisp_texture(img, 16)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_texture = tex
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.roughness = 0.7
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(road_width, road_width * 2.0 / 16.0)
@@ -888,11 +953,23 @@ func _setup_environment() -> void:
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 1.6
+	if theme.get("ssr", false) and RenderingServer.get_current_rendering_method() == "forward_plus": # reflexo no asfalto molhado
+		env.ssr_enabled = true
+		env.ssr_max_steps = 48
+		env.ssr_fade_in = 0.15
+		env.ssr_fade_out = 2.0
+		env.ssr_depth_tolerance = 0.5
 	env.fog_enabled = true
 	env.fog_light_color = theme.fog_color
 	env.fog_density = float(theme.fog_density)
 	env.fog_aerial_perspective = float(theme.fog_aerial)
-	env.fog_sky_affect = 0.0
+	env.fog_sky_affect = float(theme.get("fog_sky", 0.3))
+	if theme.has("fog_height_density"):
+		var low := INF # bruma só abaixo do ponto mais baixo da pista: enche os vales sem cobrir a corrida
+		for f in frames:
+			low = minf(low, f.origin.y)
+		env.fog_height = low - 1.0
+		env.fog_height_density = float(theme.fog_height_density)
 	env.adjustment_enabled = true
 	env.adjustment_saturation = float(theme.saturation)
 	env.adjustment_contrast = float(theme.contrast)
@@ -912,6 +989,152 @@ func _setup_environment() -> void:
 	sun.rotation_degrees = Vector3(float(theme.sun_pitch), float(theme.sun_yaw), 0.0)
 	Settings.apply_sun(sun)
 	add_child(sun)
+
+
+## Anel de montanhas baixas além do terreno (o horizonte deixava de ser vazio) e, no tema
+## vulcão, um vulcão com cratera acesa e coluna de fumaça em frente à largada.
+func _build_horizon() -> void:
+	if not theme.get("horizon", true):
+		return
+	var mn := Vector2(INF, INF)
+	var mx := -mn
+	var base_y := INF
+	for fr in frames:
+		mn = mn.min(Vector2(fr.origin.x, fr.origin.z))
+		mx = mx.max(Vector2(fr.origin.x, fr.origin.z))
+		base_y = minf(base_y, fr.origin.y)
+	base_y -= 25.0
+	var center := (mn + mx) * 0.5
+	var r0 := ((mx - mn) * 0.5 + Vector2(190.0, 190.0)).length() + 60.0 # fora do retângulo do terreno
+	var noise := FastNoiseLite.new()
+	noise.seed = decoration_seed + 31
+	noise.frequency = 0.9
+	noise.fractal_octaves = 3
+	var col: Color = theme.get("horizon_color", (theme.tint_a as Color).lerp(theme.tint_b, 0.5).darkened(0.55))
+	var snow_caps: bool = theme.get("horizon_snow", false)
+	var h_min := float(theme.get("horizon_min", 60.0))
+	var h_max := float(theme.get("horizon_max", 170.0))
+	# Perfil radial: [distância a partir de r0, fração da altura do pico]
+	var rows := [[0.0, 0.0], [90.0, 0.55], [180.0, 1.0], [280.0, 0.45]]
+	var seg := 192
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in seg + 1:
+		var a := TAU * i / seg
+		var dir := Vector2(cos(a), sin(a))
+		var n := noise.get_noise_2d(dir.x * 3.0, dir.y * 3.0) * 0.5 + 0.5
+		var h := lerpf(h_min, h_max, pow(n, 1.3))
+		for r: Array in rows:
+			var k := float(r[1])
+			var y := base_y + h * k * (1.0 + 0.12 * noise.get_noise_2d(dir.x * 9.0 + k, dir.y * 9.0))
+			var c := col.lightened(0.12 * k)
+			if snow_caps and k > 0.9 and h > (h_min + h_max) * 0.5:
+				c = Color(0.95, 0.97, 1.0)
+			var p := center + dir * (r0 + float(r[0]))
+			st.set_color(c)
+			st.add_vertex(Vector3(p.x, y, p.y))
+	var nr := rows.size()
+	for i in seg:
+		for k in nr - 1:
+			var a0 := i * nr + k
+			var b0 := a0 + nr
+			st.add_index(a0); st.add_index(b0); st.add_index(b0 + 1)
+			st.add_index(a0); st.add_index(b0 + 1); st.add_index(a0 + 1)
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.name = "Horizon"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	if theme.get("volcano", false):
+		var f := -frames[0].basis.z
+		var vdir := Vector2(f.x, f.z).normalized()
+		var vp := center + vdir * (r0 + 120.0)
+		_build_volcano(Vector3(vp.x, base_y, vp.y), col)
+
+
+func _build_volcano(base: Vector3, col: Color) -> void:
+	var radius := 330.0
+	var height := 270.0
+	var crater_r := 55.0
+	var root := Node3D.new()
+	root.name = "Volcano"
+	root.position = base
+	add_child(root)
+	var noise := FastNoiseLite.new()
+	noise.seed = decoration_seed + 77
+	noise.frequency = 0.8
+	var seg := 64
+	var rings := 12
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in seg + 1:
+		var a := TAU * i / seg
+		var dir := Vector2(cos(a), sin(a))
+		var ridge := absf(sin(a * 7.0 + noise.get_noise_1d(a * 3.0) * 4.0)) # sulcos descendo a encosta
+		for j in rings + 2:
+			var t := minf(float(j) / rings, 1.0)
+			# Encosta côncava (íngreme no alto), irregular por ângulo e altura.
+			var r := lerpf(radius, crater_r, pow(t, 0.55))
+			r *= 1.0 + 0.14 * noise.get_noise_2d(dir.x * 2.0 + t * 3.0, dir.y * 2.0) * (1.0 - 0.6 * t) - 0.04 * ridge * (1.0 - t)
+			var y := height * t
+			if j == rings + 1: # borda interna da cratera
+				r = crater_r * 0.78
+				y = height - 22.0
+			var c := col.lerp(col.darkened(0.55), t)
+			var lava := 0.0
+			if t > 0.72 and ridge > 0.82:
+				lava = smoothstep(0.72, 1.0, t) * (ridge - 0.82) / 0.18
+			c.a = lava
+			st.set_color(c)
+			st.add_vertex(Vector3(dir.x * r, y, dir.y * r))
+	var nr := rings + 2
+	for i in seg:
+		for j in nr - 1:
+			var a0 := i * nr + j
+			var b0 := a0 + nr
+			st.add_index(a0); st.add_index(b0 + 1); st.add_index(b0)
+			st.add_index(a0); st.add_index(a0 + 1); st.add_index(b0 + 1)
+	st.generate_normals()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scripts/track/volcano.gdshader")
+	var cmi := MeshInstance3D.new()
+	cmi.mesh = st.commit()
+	cmi.material_override = mat
+	cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(cmi)
+	# Lava na boca da cratera (brilha e passa do limiar do glow).
+	var lava := CylinderMesh.new()
+	lava.top_radius = crater_r * 0.8
+	lava.bottom_radius = crater_r * 0.8
+	lava.height = 2.0
+	lava.radial_segments = 32
+	var lm := StandardMaterial3D.new()
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lm.albedo_color = Color(1.0, 0.35, 0.05)
+	lm.disable_fog = true
+	lava.material = lm
+	var lmi := MeshInstance3D.new()
+	lmi.mesh = lava
+	lmi.position.y = height - 20.0
+	lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(lmi)
+	# Coluna de fumaça subindo da cratera e sendo levada pelo vento.
+	var smoke := Effects.make_puff(18 if Settings.is_mobile() else 36, 18.0, 95.0, Color(0.1, 0.08, 0.08, 0.9), 7.0, 11.0, Vector3.UP, 10.0)
+	smoke.preprocess = 18.0 # a coluna já existe quando a corrida começa
+	var pm := smoke.process_material as ParticleProcessMaterial
+	pm.gravity = Vector3(3.0, 1.5, 0.0)
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = crater_r * 0.6
+	smoke.visibility_aabb = AABB(Vector3(-400, -50, -400), Vector3(800, 700, 800))
+	smoke.position.y = height
+	smoke.emitting = true
+	root.add_child(smoke)
 
 
 func _build_liquid() -> void:
@@ -957,6 +1180,9 @@ func _build_lamps() -> void:
 		light.omni_range = 30.0
 		light.omni_attenuation = 1.4
 		light.shadow_enabled = false
+		light.distance_fade_enabled = true # longe da câmera a luz some suave e não custa nada
+		light.distance_fade_begin = 60.0 if Settings.is_mobile() else 140.0
+		light.distance_fade_length = 40.0
 		light.position = xf.origin + xf.basis.x * side * (hw - 1.0) + Vector3.UP * 6.5
 		add_child(light)
 	if ResourceLoader.exists(PROPS + "street_lamp.glb"):
@@ -991,6 +1217,24 @@ static func fix_vertex_colors(mesh: Mesh) -> void:
 		var m := mesh.surface_get_material(i) as BaseMaterial3D
 		if m and not m.vertex_color_use_as_albedo and ((mesh as ArrayMesh).surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR) != 0:
 			m.vertex_color_use_as_albedo = true
+
+
+## Faz o material multiplicar a cor da instância (sem cor de vértice, COLOR vale branco: nada muda).
+static func _use_instance_color(mesh: Mesh) -> void:
+	if mesh == null:
+		return
+	for i in mesh.get_surface_count():
+		var m := mesh.surface_get_material(i) as BaseMaterial3D
+		if m:
+			m.vertex_color_use_as_albedo = true
+
+
+## Variação de ±7% no brilho e um leve desvio de tom, fixa pela posição (igual em toda corrida).
+static func _instance_tint(p: Vector3) -> Color:
+	var h := fposmod(sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453, 1.0)
+	var h2 := fposmod(sin(p.x * 39.346 + p.z * 11.135) * 24634.6345, 1.0)
+	var v := 0.93 + 0.14 * h
+	return Color(v * (0.97 + 0.06 * h2), v, v * (1.03 - 0.06 * h2))
 
 
 static func _tinted_mesh(mesh: Mesh, tints: Dictionary) -> Mesh:
@@ -1040,6 +1284,7 @@ func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true,
 			n = n.get_parent()
 		var mesh: Mesh = mi.mesh
 		fix_vertex_colors(mesh)
+		_use_instance_color(mesh)
 		if not tints.is_empty():
 			mesh = _tinted_mesh(mesh, tints)
 		parts.append([mesh, rel])
@@ -1067,14 +1312,19 @@ func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true,
 		for part: Array in parts:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
 			mm.mesh = part[0]
 			mm.instance_count = list.size()
 			for j in list.size():
-				mm.set_instance_transform(j, (list[j] as Transform3D) * (part[1] as Transform3D))
+				var t: Transform3D = list[j]
+				mm.set_instance_transform(j, t * (part[1] as Transform3D))
+				mm.set_instance_color(j, _instance_tint(t.origin))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			mmi.visibility_range_end = vis_range * Settings.view_distance()
-			mmi.visibility_range_end_margin = 20.0
+			mmi.visibility_range_end_margin = 40.0
+			if not Settings.is_mobile():
+				mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows and Settings.prop_shadows() else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mmi)
 

@@ -5,6 +5,7 @@ signal countdown_tick(value: int) # 3, 2, 1, 0 (= VAI!)
 signal lap_started(kart: Kart, lap: int)
 signal race_finished(results: Array)
 signal player_finished(kart: Kart)
+signal player_scored(victim: Kart) # item do jogador acertou outro kart
 
 const AI_NAMES := ["Nina Turbo", "Rex Pistão", "Duda Faísca", "Caio Drift", "Lia Nitro",
 	"Beto Escapamento", "Mel Curva", "Tito Vácuo", "Zoe Ignição", "Gus Rampa"]
@@ -43,6 +44,7 @@ func _ready() -> void:
 	var skill: float = cls.skill
 	var roster: Array = GameState.career.get("roster", [])
 	var names := AI_NAMES.duplicate()
+	names.erase(GameState.player_name())
 	names.shuffle()
 	var total := ai_count + 1
 	for i in total:
@@ -52,6 +54,7 @@ func _ready() -> void:
 		add_child(k)
 		k.add_to_group("karts")
 		k.class_speed = cls.speed
+		k.dust_color = track.theme.get("dust_color", k.dust_color)
 		var is_player := i == total - 1
 		if is_player:
 			k.setup(GameState.player_config, str(GameState.player_config.get("driver_name", "Você")))
@@ -101,7 +104,15 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	camera.snap()
+	var ambient := AmbientFX.create(str(track.theme.get("id", "")))
+	if ambient:
+		camera.add_child(ambient)
+	if Settings.post_fx_enabled():
+		var post := PostFX.new()
+		post.target = player
+		add_child(post)
 
+	ShaderWarmup.run(self, player)
 	hud = load("res://scripts/ui/hud.gd").new()
 	hud.race = self
 	add_child(hud)
@@ -169,6 +180,7 @@ func _update_progress(k: Kart) -> void:
 			if k == player:
 				_player_finished_at = race_time
 				Sfx.play("cheer", 1.0, -8.0)
+				player.set_item("") # no piloto automático, não atira em quem ainda corre
 				player.controller = AIController.new(track, self, 0.95, 7)
 				player_finished.emit(k)
 				Music.play_finish(karts.filter(func(o: Kart) -> bool: return o.finished).size(), karts.size())
@@ -331,6 +343,10 @@ func _on_kart_hit(k: Kart) -> void:
 		camera.shake(0.8)
 		Sfx.play("hit")
 		InputSetup.rumble(0.6, 1.0, 0.45)
+	elif k.last_hit_by == player:
+		player_scored.emit(k)
+		Sfx.play("hit", 1.35, -6.0)
+		InputSetup.rumble(0.25, 0.4, 0.15)
 
 
 func player_distance() -> float:
