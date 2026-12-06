@@ -3,6 +3,9 @@
 /android/
 *.translation
 export_credentials.cfg
+# Chaves da Epic (EOS): ficam no projeto e entram no build, mas não no repositório
+/secrets/*
+!/secrets/eos.example.cfg
 export/
 builds/
 build/

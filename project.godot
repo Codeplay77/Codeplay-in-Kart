@@ -27,6 +27,7 @@ Sfx="*res://scripts/autoload/sfx.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Music="*res://scripts/autoload/music.gd"
 MenuNav="*res://scripts/autoload/menu_nav.gd"
+Net="*res://scripts/autoload/net.gd"
 
 [display]
 

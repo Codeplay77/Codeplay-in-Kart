@@ -250,7 +250,10 @@ func _nearest_kart_distance() -> float:
 func _on_body_entered(body: Node3D) -> void:
 	if _age < ARM_TIME and body == owner_kart:
 		return
-	if body is Kart:
+	# Multijogador: só a máquina dona do kart atingido decide o acerto e avisa as outras.
+	if body is Kart and not (body as Kart).remote:
 		(body as Kart).hit(owner_kart)
+		if has_meta("net_id"):
+			get_tree().call_group("race_manager", "item_spent", get_meta("net_id"), global_position)
 		Effects.burst(get_parent(), global_position + Vector3.UP * 0.5, Color(1.0, 0.5, 0.1))
 		queue_free()

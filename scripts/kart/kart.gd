@@ -39,6 +39,7 @@ var last_hit_by: Kart # quem lançou o item que acertou este kart (para o "ACERT
 var dust_color := Color(0.5, 0.42, 0.3) # poeira do fora-de-pista; definida pelo tema da pista
 
 var controller: Object
+var remote := false # multijogador: simulado em outra máquina (congelado, recebe o estado pela rede)
 var control_enabled := false
 var in_throttle := 0.0
 var in_brake := 0.0
@@ -176,7 +177,8 @@ func hit(by: Kart = null) -> void:
 
 
 func bump(dv: Vector3) -> void:
-	_bump += dv
+	if not remote:
+		_bump += dv
 
 
 func extent_towards(dir: Vector3) -> float:
@@ -212,6 +214,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if remote:
+		return
 	var dt := state.step
 	if _teleport != null:
 		var xf: Transform3D = _teleport

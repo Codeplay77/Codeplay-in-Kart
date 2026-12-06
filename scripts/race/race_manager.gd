@@ -29,6 +29,14 @@ var _start_press_time := -1.0
 var _player_finished_at := -1.0
 var _wrong_way_time := 0.0
 var _rng := RandomNumberGenerator.new()
+# Multijogador (Net): cada máquina simula o próprio kart; quem hospeda simula a IA e fecha o resultado.
+var online := false
+var _by_slot: Array[Kart] = [] # vaga do grid -> kart (null se o jogador saiu)
+var _waiting_net := false
+var _send_t := 0.0
+var _net_items := {}
+var _item_seq := 0
+var _humans_done_at := -1.0
 
 
 func _ready() -> void:
@@ -46,7 +54,8 @@ func _ready() -> void:
 	var names := AI_NAMES.duplicate()
 	names.erase(GameState.player_name())
 	names.shuffle()
-	var total := ai_count + 1
+	online = Net.is_online() and not Net.slots.is_empty()
+	var total := Net.slots.size() if online else ai_count + 1
 	for i in total:
 		var k := Kart.new()
 		k.name = "Kart%d" % i
@@ -56,7 +65,22 @@ func _ready() -> void:
 		k.class_speed = cls.speed
 		k.dust_color = track.theme.get("dust_color", k.dust_color)
 		var is_player := i == total - 1
-		if is_player:
+		if online:
+			var slot: Dictionary = Net.slots[i]
+			var peer := int(slot.peer)
+			k.set_meta("peer", peer)
+			k.setup(slot.config, str(slot.name))
+			if peer == Net.my_id():
+				player = k
+				k.controller = PlayerController.new()
+			elif peer == 0 and Net.is_host():
+				k.controller = AIController.new(track, self, skill * _rng.randf_range(0.97, 1.03), _rng.randi())
+			else:
+				k.remote = true
+				k.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+				k.freeze = true
+				k.controller = NetPuppet.new()
+		elif is_player:
 			k.setup(GameState.player_config, str(GameState.player_config.get("driver_name", "Você")))
 			player = k
 			k.controller = PlayerController.new()
@@ -78,6 +102,10 @@ func _ready() -> void:
 		if track.theme.get("kart_lights", false) and (k == player or not Settings.is_mobile()):
 			_add_headlight(k, k == player)
 
+	if player == null: # a vaga deste jogador não veio no grid
+		Net.leave()
+		GameState.goto_scene(Net.LOBBY_SCENE)
+		return
 	for k in karts:
 		var engine := EngineAudio.new()
 		engine.kart = k
@@ -118,9 +146,22 @@ func _ready() -> void:
 	add_child(hud)
 
 	Music.play_race(track_id)
+	if online:
+		_by_slot = karts.duplicate()
+		_waiting_net = not Net.go_received
+		Net.report_loaded()
+
+
+## O anfitrião confirmou que todos carregaram: começa a contagem.
+func net_go() -> void:
+	_waiting_net = false
 
 
 func _physics_process(delta: float) -> void:
+	if online:
+		_send_states(delta)
+		if _waiting_net:
+			return
 	if not started:
 		_countdown -= delta
 		var tick := ceili(_countdown)
@@ -140,7 +181,10 @@ func _physics_process(delta: float) -> void:
 	_check_stuck(delta)
 	_update_places()
 	_check_player_extras(delta)
-	if _player_finished_at > 0.0 and not finished_all:
+	if online:
+		if Net.is_host() and not finished_all:
+			_check_online_finish()
+	elif _player_finished_at > 0.0 and not finished_all:
 		var all_done := karts.all(func(k: Kart) -> bool: return k.finished)
 		if all_done or race_time - _player_finished_at > 25.0:
 			_finish_race()
@@ -156,11 +200,13 @@ func _start_race() -> void:
 	if _start_press_time > 0.0 and _start_press_time < 0.55:
 		player.apply_boost(1.2, 0.9)
 	for k in karts:
-		if k != player and _rng.randf() < 0.4:
+		if k != player and not k.remote and _rng.randf() < 0.4:
 			k.apply_boost(0.9, 0.7)
 
 
 func _update_progress(k: Kart) -> void:
+	if k.remote: # volta, distância e chegada vêm da máquina dona do kart
+		return
 	var off := track.get_offset(k.global_position)
 	var d := off - k.track_offset
 	if d < -track.length * 0.5:
@@ -279,6 +325,8 @@ func finish_now() -> void:
 
 
 func _finish_race() -> void:
+	if online and not Net.is_host():
+		return
 	finished_all = true
 	for k in karts:
 		if not k.finished:
@@ -295,8 +343,11 @@ func _finish_race() -> void:
 			best = minf(best, t)
 		results.append({
 			"place": i + 1, "name": k.driver_name, "time": k.finish_time,
-			"best_lap": best, "is_player": k == player, "config": k.config,
+			"best_lap": best, "is_player": k == player, "config": k.config, "peer": k.get_meta("peer", 0),
 		})
+	if online:
+		Net.send_results(results) # chega aqui também, em net_results
+		return
 	GameState.last_results = results
 	if GameState.is_career():
 		GameState.record_race(results)
@@ -306,6 +357,8 @@ func _finish_race() -> void:
 
 
 func roll_item(k: Kart) -> void:
+	if k.remote: # quem sorteia é a máquina dona do kart
+		return
 	k.set_item("rolling")
 	if k == player:
 		Sfx.play("pickup", 1.0, -3.0)
@@ -333,12 +386,16 @@ func _on_item_used(k: Kart, item: String) -> void:
 		"turbo":
 			k.apply_boost(1.6, 1.0)
 		"orb":
-			OrbProjectile.spawn(self, k)
+			var o := OrbProjectile.spawn(self, k)
+			_share_item(k, item, o, o.direction)
 		"mine":
-			MineItem.spawn(self, k)
+			var m := MineItem.spawn(self, k)
+			_share_item(k, item, m, Vector3.ZERO)
 
 
 func _on_kart_hit(k: Kart) -> void:
+	if online and not k.remote:
+		Net.send_kart_hit(k.race_index, k.last_hit_by.race_index if is_instance_valid(k.last_hit_by) else -1)
 	if k == player:
 		camera.shake(0.8)
 		Sfx.play("hit")
@@ -385,7 +442,10 @@ func restart() -> void:
 
 
 func to_menu() -> void:
-	if GameState.is_career():
+	if online:
+		Net.leave()
+		GameState.goto_scene(Net.LOBBY_SCENE)
+	elif GameState.is_career():
 		GameState.leave_career()
 		GameState.goto_scene(GameState.CAREER_SCENE)
 	else:
@@ -397,3 +457,113 @@ func continue_career() -> void:
 		GameState.goto_scene(GameState.CUP_RESULTS_SCENE)
 	else:
 		GameState.next_cup_race()
+
+
+# --- multijogador ---
+
+func _send_states(delta: float) -> void:
+	_send_t -= delta
+	if _send_t > 0.0:
+		return
+	_send_t = 1.0 / 30.0
+	var data: Array = []
+	for k in karts:
+		if not k.remote:
+			data.append(NetPuppet.pack(k))
+	Net.send_states(data)
+
+
+func _kart_at(slot: int) -> Kart:
+	return _by_slot[slot] if slot >= 0 and slot < _by_slot.size() else null
+
+
+## O remetente só manda no próprio kart; a IA é do anfitrião (id 1).
+func _sent_by_owner(k: Kart, sender: int) -> bool:
+	var peer: int = k.get_meta("peer", 0)
+	return peer == sender or (peer == 0 and sender == 1)
+
+
+func net_states(sender: int, data: Array) -> void:
+	for s: Variant in data:
+		if not (s is Array and (s as Array).size() == NetPuppet.SIZE):
+			continue
+		var k := _kart_at(int(s[0]))
+		if k and k.remote and _sent_by_owner(k, sender):
+			(k.controller as NetPuppet).receive(s)
+
+
+func _share_item(k: Kart, item: String, node: Node3D, dir: Vector3) -> void:
+	if not online:
+		return
+	_item_seq += 1
+	var id := "%d:%d" % [Net.my_id(), _item_seq]
+	node.set_meta("net_id", id)
+	_net_items[id] = node
+	Net.send_item_spawn(k.race_index, item, id, node.global_position, dir)
+
+
+func net_item_spawn(sender: int, slot: int, item: String, id: String, pos: Vector3, dir: Vector3) -> void:
+	var k := _kart_at(slot)
+	if k == null or not k.remote or not _sent_by_owner(k, sender):
+		return
+	var node: Node3D
+	match item:
+		"orb":
+			var o := OrbProjectile.spawn(self, k)
+			o.direction = dir.normalized() if dir.length() > 0.1 else o.direction
+			node = o
+		"mine":
+			node = MineItem.spawn(self, k)
+		_:
+			return
+	node.global_position = pos
+	node.set_meta("net_id", id)
+	_net_items[id] = node
+
+
+## Um item acertou um kart desta máquina: as outras somem com a cópia dele.
+func item_spent(id: String, pos: Vector3) -> void:
+	_net_items.erase(id)
+	Net.send_item_gone(id, pos)
+
+
+func net_item_gone(id: String, pos: Vector3) -> void:
+	var node: Node3D = _net_items.get(id)
+	_net_items.erase(id)
+	if is_instance_valid(node):
+		Effects.burst(self, pos, Color(0.3, 1.0, 0.9) if node is OrbProjectile else Color(1.0, 0.5, 0.1))
+		node.queue_free()
+
+
+func net_kart_hit(sender: int, victim: int, by: int) -> void:
+	var k := _kart_at(victim)
+	if k and k.remote and _sent_by_owner(k, sender):
+		k.spin_time = 0.0 # o estado pela rede pode ter chegado antes do aviso
+		k.hit(_kart_at(by))
+
+
+func net_peer_left(id: int) -> void:
+	for k in karts.duplicate():
+		if k.get_meta("peer", 0) == id:
+			karts.erase(k)
+			_by_slot[k.race_index] = null
+			k.queue_free()
+
+
+## Só o anfitrião: termina quando todos cruzaram, ou 25 s depois do último jogador humano.
+func _check_online_finish() -> void:
+	var humans := karts.filter(func(k: Kart) -> bool: return k.get_meta("peer", 0) != 0)
+	if not humans.all(func(k: Kart) -> bool: return k.finished):
+		return
+	if _humans_done_at < 0.0:
+		_humans_done_at = race_time
+	if karts.all(func(k: Kart) -> bool: return k.finished) or race_time - _humans_done_at > 25.0:
+		_finish_race()
+
+
+func net_results(results: Array) -> void:
+	finished_all = true
+	for r: Dictionary in results:
+		r.is_player = int(r.get("peer", 0)) == Net.my_id()
+	GameState.last_results = results
+	race_finished.emit(results)

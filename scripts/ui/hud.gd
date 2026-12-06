@@ -333,7 +333,10 @@ func _build_pause() -> void:
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
 	var quit_label := "Abandonar copa" if GameState.is_career() else "Menu principal"
-	for pair: Array in [["Continuar", _toggle_pause], ["Reiniciar corrida", race.restart], [quit_label, race.to_menu]]:
+	var items: Array = [["Continuar", _toggle_pause], ["Reiniciar corrida", race.restart], [quit_label, race.to_menu]]
+	if race.online:
+		items = [["Continuar", _toggle_pause], ["Sair da partida", race.to_menu]]
+	for pair: Array in items:
 		var b := Button.new()
 		b.text = pair[0]
 		UITheme.decorate_button(b, "race" if pair[0] == "Continuar" else "back", pair[0] == "Continuar")
@@ -343,7 +346,10 @@ func _build_pause() -> void:
 
 func _toggle_pause() -> void:
 	_pause.visible = not _pause.visible
-	get_tree().paused = _pause.visible
+	if race.online: # a corrida dos outros não para: o kart só deixa de obedecer enquanto o menu está aberto
+		race.player.control_enabled = not _pause.visible
+	else:
+		get_tree().paused = _pause.visible
 	if _pause.visible:
 		(_pause.get_child(0).get_child(1) as Button).grab_focus()
 
@@ -383,12 +389,14 @@ func _on_player_finished(k: Kart) -> void:
 	var skip := Button.new()
 	skip.text = "Pular"
 	skip.pressed.connect(race.finish_now)
+	skip.visible = not race.online # online, o anfitrião espera os outros jogadores cruzarem
 	buttons.add_child(skip)
 	_refresh_live()
 	await get_tree().create_timer(1.0).timeout
 	if is_instance_valid(_live) and _results == null:
 		_live.visible = true
-		skip.grab_focus()
+		if skip.visible:
+			skip.grab_focus()
 
 
 func _refresh_live() -> void:
@@ -474,7 +482,22 @@ func _on_finished(results: Array) -> void:
 	buttons.add_theme_constant_override("separation", 16)
 	v.add_child(buttons)
 	var first: Button
-	if career:
+	if race.online:
+		if Net.is_host():
+			var lb := Button.new()
+			lb.text = "Voltar à sala"
+			lb.pressed.connect(Net.return_to_lobby)
+			buttons.add_child(lb)
+			first = lb
+		else:
+			v.add_child(UITheme.label("Aguardando o anfitrião voltar à sala…", 18, UITheme.MUTED))
+		var lq := Button.new()
+		lq.text = "Sair da sala"
+		lq.pressed.connect(race.to_menu)
+		buttons.add_child(lq)
+		if first == null:
+			first = lq
+	elif career:
 		var b := Button.new()
 		b.text = "Resultado da copa" if GameState.is_last_cup_race() else "Próxima corrida"
 		b.pressed.connect(race.continue_career)

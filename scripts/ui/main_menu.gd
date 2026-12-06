@@ -46,12 +46,13 @@ func _ready() -> void:
 	_titles = [eyebrow, title, title2, sub]
 
 	_main_box = VBoxContainer.new()
-	_main_box.position = Vector2(84, 354)
+	_main_box.position = Vector2(84, 340)
 	_main_box.custom_minimum_size = Vector2(410, 0)
-	_main_box.add_theme_constant_override("separation", 10)
+	_main_box.add_theme_constant_override("separation", 8)
 	root.add_child(_main_box)
 	var b_career := _button("Carreira", func() -> void: GameState.goto_scene(GameState.CAREER_SCENE), "trophy", true)
 	_button("Corrida rápida", _open_setup, "race")
+	_button("Multijogador", func() -> void: GameState.goto_scene(Net.LOBBY_SCENE), "helmet")
 	_button("Garagem", func() -> void: GameState.goto_scene("res://scenes/ui/garage.tscn"), "garage")
 	_button("Opções", func() -> void: GameState.goto_scene("res://scenes/ui/options.tscn"), "settings")
 	_button("Sair", func() -> void: get_tree().quit(), "exit")
@@ -84,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _button(text: String, cb: Callable, icon_id: String, primary := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(410, 66)
+	b.custom_minimum_size = Vector2(410, 60) # 6 botões cabem acima da linha de estatísticas
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	UITheme.decorate_button(b, icon_id, primary)
 	b.pressed.connect(cb)
