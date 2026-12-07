@@ -37,6 +37,11 @@ e fazem parte deste projeto (CC0 1.0). Alguns efeitos sonoros simples ainda são
 Feito com [Godot Engine](https://godotengine.org) (MIT) e [Blender](https://www.blender.org) (GPL — os
 arquivos gerados pelo Blender não são afetados pela GPL).
 
+O multijogador online usa a [Epic Online Services](https://dev.epicgames.com/docs/epic-online-services)
+(SDK da Epic Games, com licença própria) pelo plugin
+[EOSG](https://github.com/3ddelano/epic-online-services-godot), de Delano Lourenco (MIT). Os dois vão
+nos builds, mas não neste repositório.
+
 ## Áudio
 
 Músicas (OpenGameArt: Zane Little, MintoDog e outros) e efeitos sonoros (Freesound e Kenney), todos CC0. Lista completa com autor e link de cada arquivo em [assets/audio/AUDIO_CREDITS.md](assets/audio/AUDIO_CREDITS.md).

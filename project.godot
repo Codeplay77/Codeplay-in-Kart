@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Codeplay in Kart"
 config/description="Jogo de kart arcade open-source com karts customizáveis."
-config/version="1.0.0"
+config/version="1.1.0"
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Forward Plus")
@@ -28,6 +28,16 @@ Settings="*res://scripts/autoload/settings.gd"
 Music="*res://scripts/autoload/music.gd"
 MenuNav="*res://scripts/autoload/menu_nav.gd"
 Net="*res://scripts/autoload/net.gd"
+EOSGRuntime="*res://addons/epic-online-services-godot/runtime.gd"
+HPlatform="*res://addons/epic-online-services-godot/heos/hplatform.gd"
+HAuth="*res://addons/epic-online-services-godot/heos/hauth.gd"
+HAchievements="*res://addons/epic-online-services-godot/heos/hachievements.gd"
+HFriends="*res://addons/epic-online-services-godot/heos/hfriends.gd"
+HStats="*res://addons/epic-online-services-godot/heos/hstats.gd"
+HLeaderboards="*res://addons/epic-online-services-godot/heos/hleaderboards.gd"
+HLobbies="*res://addons/epic-online-services-godot/heos/hlobbies.gd"
+HP2P="*res://addons/epic-online-services-godot/heos/hp2p.gd"
+HSessions="*res://addons/epic-online-services-godot/heos/hsessions.gd"
 
 [display]
 
@@ -36,6 +46,10 @@ window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/codeplay_export/plugin.cfg", "res://addons/epic-online-services-godot/plugin.cfg")
 
 [physics]
 

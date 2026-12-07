@@ -3,6 +3,29 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
+## [1.1.0] - 2026-12-06
+
+### Adicionado
+
+- **Multijogador entre amigos** (menu **Multijogador**): um jogador cria a sala e os outros entram pelo IP dele, na mesma rede ou por Hamachi, Radmin VPN ou ZeroTier. Até 8 pilotos, completando com IA se quiser. Quem hospeda escolhe pista, voltas e classe e larga a corrida; itens, acertos e resultado valem para todos, e no fim todos voltam à sala. Porta UDP 24577.
+- **Salas online** pela Epic Online Services, sem IP nem VPN:
+  - em **Multijogador**, "Criar sala online" abre uma sala que aparece na lista dos outros jogadores, com anfitrião, pista, número de pilotos e se já está correndo;
+  - quem entra conecta por P2P da Epic, que atravessa o roteador e faz relay quando precisa;
+  - login anônimo, sem conta Epic;
+  - só aparecem salas da mesma versão do jogo;
+  - a sala por IP continua como alternativa.
+- As chaves da Epic ficam em `secrets/eos.cfg`, fora do repositório. No build elas vão criptografadas (`secrets/eos.bin`, gerado na exportação por `addons/codeplay_export`). O modelo está em `secrets/eos.example.cfg`, e o plugin EOSG é instalado à parte (veja o README).
+
+### Alterado
+
+- Android: build por Gradle, com o SDK da Epic.
+- Android: permissões de internet e de estado da rede, necessárias também para o multijogador por IP.
+- Windows e Linux: as bibliotecas da Epic vão ao lado do executável.
+
+### Corrigido
+
+- A exportação do Android por Gradle terminava, mas o Godot não fechava (daemon da Gradle desligado em `android/build/gradle.properties`).
+
 ## [1.0.0] - 2026-12-05
 
 ### Adicionado

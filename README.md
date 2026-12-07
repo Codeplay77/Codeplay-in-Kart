@@ -26,6 +26,8 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
 | **Pico Nevado** | **Garagem** |
 | ![Menu principal](docs/screenshots/menu.jpg) | ![Modo carreira](docs/screenshots/carreira.jpg) |
 | **Menu principal** | **Modo carreira** |
+| ![Sala online do multijogador](docs/screenshots/multijogador.jpg) | |
+| **Multijogador: sala online** | |
 
 ## Destaques
 
@@ -36,6 +38,8 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
 - **Itens**: Turbo, Orbe (ricocheteia nas paredes e persegue o kart à frente) e Mina.
 - **Garagem**: carroceria, rodas, aerofólio e 6 cores (pintura principal/secundária, detalhes,
   aros, macacão, capacete). Cada peça altera **velocidade, aceleração, controle, peso e off-road**.
+- **Multijogador** até 8 pilotos: **salas online** pela Epic Online Services (sem IP nem VPN)
+  ou **por IP** na rede local / Hamachi / Radmin VPN / ZeroTier, completando com IA.
 - **IA** com faixas próprias, drift, uso de itens, destravamento e equilíbrio leve (*rubber band*).
 - **16 pistas em 9 temas**: vale, deserto, praia (com mar), outono, neve, cânion, cidade neon
   à noite (postes, guard-rails neon, faróis nos karts), charneca com neblina e vulcão (com lava).
@@ -79,7 +83,8 @@ docs/            guias de assets, áudio, interface e capturas de tela
 scenes/          cenas (menu, garagem, corrida, pistas)
 scripts/
   audio/         ganhos medidos das músicas
-  autoload/      estado global, controles, configurações, música e sons
+  autoload/      estado global, controles, configurações, música, sons e rede (Net)
+  net/           lobby online pela Epic (EOS)
   kart/          física, visual modular, catálogo de peças, IA, áudio do motor
   track/         gerador de pista, temas, shaders, caixas de item, placas de turbo
   race/          gerenciador da corrida e câmera
@@ -91,6 +96,44 @@ tools/
   track_gen/     gerador de traçados
   ui/            geração de ícones e ilustrações
 ```
+
+## Multijogador online (Epic Online Services)
+
+O multijogador **por IP** funciona direto do repositório. As **salas online** usam a Epic
+Online Services e precisam de duas coisas que não ficam no git:
+
+1. O plugin [EOSG 3.0.0](https://github.com/3ddelano/epic-online-services-godot/releases/tag/v3.0.0)
+   (traz o SDK da Epic, com licença própria): copie a pasta `addons/epic-online-services-godot/`
+   do zip para `addons/` e ative o plugin em **Projeto → Configurações → Plugins**.
+2. As chaves do seu produto no [Epic Developer Portal](https://dev.epicgames.com/portal)
+   (cliente com política Peer2Peer): copie `secrets/eos.example.cfg` para `secrets/eos.cfg` e
+   preencha. O arquivo fica fora do git. Na exportação, o plugin `addons/codeplay_export` grava uma
+   cópia criptografada (`secrets/eos.bin`) no build, para ninguém ler as chaves só descompactando o jogo.
+   No portal, use uma política de cliente personalizada com só **Lobbies** e **User required**.
+
+Sem o plugin ou sem as chaves, o projeto abre, roda e exporta normalmente, e o menu Multijogador
+mostra só a sala por IP. Sem o plugin, o Godot também avisa no console que não achou os autoloads
+do EOSG (`HPlatform`, `HAuth`...). Pode ignorar. No Android, o preset usa build por Gradle: instale
+o modelo em **Projeto → Instalar modelo de compilação do Android** ou desmarque **Usar build Gradle**
+no preset.
+
+Nos builds de Windows e Linux, as bibliotecas da Epic (`EOSSDK-*`, `libeosg.*` e
+`xaudio2_9redist.dll`) ficam ao lado do executável e precisam ir junto no zip.
+
+**Android** (build por Gradle, já ligado no preset): instale o template em
+**Projeto → Instalar modelo de compilação do Android** e, em `android/build/`, siga os passos
+5 e 6 do [README do EOSG](https://github.com/3ddelano/epic-online-services-godot#exporting-for-android),
+com estes ajustes:
+
+- No `build.gradle`, as dependências do EOS SDK mais
+  `coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'`.
+- Também no `build.gradle`, `coreLibraryDesugaringEnabled true` em `compileOptions`.
+- Também no `build.gradle`, o `eos_login_protocol_scheme` com o `client_id`.
+- Na `GodotApp.java`, `System.loadLibrary("EOSSDK")` e `EOSSDK.init(this)`.
+
+O Gradle 8.11 precisa do JDK 17 ou 21: o Java 25 do Android Studio não serve. Se for o seu
+caso, aponte `org.gradle.java.home` em `android/build/gradle.properties`. Coloque também
+`org.gradle.daemon=false`: com o daemon ligado, o Godot gera o APK mas não fecha.
 
 ## Regerar os modelos 3D
 

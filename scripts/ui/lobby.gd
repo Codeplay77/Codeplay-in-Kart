@@ -24,6 +24,10 @@ var _cls: OptionButton
 var _ai: OptionButton
 var _go: Button
 var _waiting: Label
+var _online_host: Button
+var _online_refresh: Button
+var _rooms_box: VBoxContainer
+var _busy := false # esperando a Epic (login, busca, criar ou entrar)
 
 
 func _ready() -> void:
@@ -46,7 +50,7 @@ func _ready() -> void:
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(shade)
-	UITheme.page_header(root, "MULTIJOGADOR", "Corra com os amigos na rede local ou por VPN.", "helmet")
+	UITheme.page_header(root, "MULTIJOGADOR", "Corra com os amigos pela internet ou na rede local.", "helmet")
 
 	_build_out(root)
 	_build_room(root)
@@ -54,6 +58,8 @@ func _ready() -> void:
 	Net.joined.connect(_refresh)
 	Net.connection_failed.connect(_on_failed)
 	_refresh()
+	if Net.eos_available() and not Net.is_online():
+		_list_rooms()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,12 +84,13 @@ func _build_out(root: Control) -> void:
 	v.add_child(UITheme.label("Seu piloto: %s" % GameState.player_name(), 26, UITheme.ACCENT_2))
 	v.add_child(UITheme.label("Para trocar o nome, vá na Garagem.", 18, UITheme.MUTED))
 
+	v.add_child(UITheme.label("REDE LOCAL / POR IP", 24, UITheme.ACCENT_2, true))
 	_host_btn = Button.new()
-	_host_btn.text = "Criar sala"
+	_host_btn.text = "Criar sala por IP"
 	_host_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_host_btn.custom_minimum_size = Vector2(410, 62)
 	_host_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	UITheme.decorate_button(_host_btn, "race", true)
+	UITheme.decorate_button(_host_btn, "race")
 	_host_btn.pressed.connect(_host)
 	v.add_child(_host_btn)
 
@@ -124,6 +131,102 @@ func _build_out(root: Control) -> void:
 	back.position = Vector2(48, -90)
 	back.pressed.connect(_back)
 	_out.add_child(back)
+	_build_online()
+
+
+func _build_online() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(760, 130)
+	panel.custom_minimum_size = Vector2(780, 0)
+	_out.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	v.add_child(UITheme.label("SALAS ONLINE", 28, UITheme.ACCENT, true))
+	if not Net.eos_available():
+		var na := UITheme.label("O lobby online não está disponível nesta cópia do jogo. Use a sala por IP.", 20, UITheme.MUTED)
+		na.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(na)
+		return
+	var hint := UITheme.label("Pela internet, sem IP nem VPN: crie uma sala ou entre numa da lista.", 19, UITheme.MUTED)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(hint)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	v.add_child(row)
+	_online_host = Button.new()
+	_online_host.text = "Criar sala online"
+	_online_host.custom_minimum_size = Vector2(330, 58)
+	UITheme.decorate_button(_online_host, "race", true)
+	_online_host.pressed.connect(_host_online)
+	row.add_child(_online_host)
+	_online_refresh = Button.new()
+	_online_refresh.text = "Atualizar lista"
+	_online_refresh.custom_minimum_size = Vector2(240, 58)
+	UITheme.decorate_button(_online_refresh, "shuffle")
+	_online_refresh.pressed.connect(_list_rooms)
+	row.add_child(_online_refresh)
+	_rooms_box = VBoxContainer.new()
+	_rooms_box.add_theme_constant_override("separation", 6)
+	v.add_child(_rooms_box)
+
+
+func _list_rooms() -> void:
+	if _busy:
+		return
+	_set_busy(true)
+	var rooms: Array = await Net.list_online_rooms()
+	_set_busy(false)
+	if not is_inside_tree():
+		return
+	for c in _rooms_box.get_children():
+		c.queue_free()
+	if rooms.is_empty():
+		_rooms_box.add_child(UITheme.label("Nenhuma sala aberta agora. Crie a sua!", 20, UITheme.MUTED))
+	for r: Dictionary in rooms:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		var track: String = TrackCatalog.get_def(r.track).name if TrackCatalog.TRACKS.has(r.track) else "?"
+		var full: bool = int(r.players) >= Net.MAX_PLAYERS
+		var info := "Sala de %s  ·  %s  ·  %d/%d%s" % [r.host, track, r.players, Net.MAX_PLAYERS, "  ·  correndo" if r.racing else ""]
+		var l := UITheme.label(info, 20, UITheme.MUTED if r.racing or full else UITheme.TEXT)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		h.add_child(l)
+		var b := Button.new()
+		b.text = "Entrar"
+		b.custom_minimum_size = Vector2(150, 48)
+		b.disabled = r.racing or full
+		b.pressed.connect(_join_online.bind(r))
+		h.add_child(b)
+		_rooms_box.add_child(h)
+	_refresh()
+
+
+func _host_online() -> void:
+	if _busy:
+		return
+	_set_busy(true)
+	await Net.host_online()
+	_set_busy(false)
+	if is_inside_tree():
+		_refresh()
+
+
+func _join_online(room: Dictionary) -> void:
+	if _busy:
+		return
+	_set_busy(true)
+	await Net.join_online(room)
+	_set_busy(false)
+	if is_inside_tree():
+		_refresh()
+
+
+func _set_busy(on: bool) -> void:
+	_busy = on
+	if is_inside_tree():
+		_refresh_out()
 
 
 func _build_room(root: Control) -> void:
@@ -254,11 +357,18 @@ func _refresh() -> void:
 
 func _refresh_out() -> void:
 	# Online sem estar na lista = conectado, esperando o anfitrião aceitar.
-	var busy := Net.is_connecting() or Net.is_online()
+	var busy := _busy or Net.is_connecting() or Net.is_online()
 	_host_btn.disabled = busy
 	_join_btn.disabled = busy
 	_ip.editable = not busy
-	_status.text = "Conectando…" if busy else Net.last_error
+	if _online_host:
+		_online_host.disabled = busy
+		_online_refresh.disabled = busy
+		for row in _rooms_box.get_children():
+			for b in row.get_children():
+				if b is Button:
+					b.visible = not busy
+	_status.text = ("Falando com a Epic…" if _busy else "Conectando…") if busy else Net.last_error
 	_status.label_settings.font_color = UITheme.CYAN if busy else ERROR_COLOR
 
 
@@ -274,6 +384,8 @@ func _refresh_room() -> void:
 		_players_box.add_child(UITheme.label(text, 22, UITheme.ACCENT_2 if id == Net.my_id() else UITheme.TEXT))
 	var addrs := ", ".join(Net.local_addresses())
 	_my_ip.text = "Seu IP para os amigos:\n%s  (porta %d)" % [addrs if addrs != "" else "não encontrado", Net.PORT]
+	if Net.is_epic():
+		_my_ip.text = "Sala online: seus amigos a encontram em Salas online, no menu Multijogador."
 	_my_ip.visible = host
 
 	var s := Net.settings
@@ -302,7 +414,7 @@ func _focus() -> void:
 	if not is_inside_tree():
 		return
 	if not _room.visible:
-		_host_btn.grab_focus()
+		(_online_host if _online_host else _host_btn).grab_focus()
 	elif Net.is_host():
 		(_track_buttons.get(str(Net.settings.track), _go) as Button).grab_focus()
 	else:

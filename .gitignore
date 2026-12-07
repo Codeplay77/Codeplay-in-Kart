@@ -6,6 +6,8 @@ export_credentials.cfg
 # Chaves da Epic (EOS): ficam no projeto e entram no build, mas não no repositório
 /secrets/*
 !/secrets/eos.example.cfg
+# Plugin EOSG (inclui o SDK da Epic, licença própria): instalar à parte, ver README
+addons/epic-online-services-godot/
 export/
 builds/
 build/
