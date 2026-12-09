@@ -3,7 +3,7 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
-## [Não lançado]
+## [1.2.0] - 2026-12-09
 
 ### Adicionado
 

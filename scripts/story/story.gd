@@ -51,7 +51,7 @@ const CHAPTERS := {
 	]},
 	"brisa": {"name": "Copa Brisa: primeira etapa", "title": "COPA BRISA", "subtitle": "Primeira etapa",
 		"music": "v2/happy_ukulele_island_surfing.ogg", "shots": [
-		{"img": "brisa_1", "lines": [["", "Sunset Valley, Dunas Douradas, Praia Coqueiral e Bosque Outonal."]]},
+		{"img": "brisa_1", "lines": [["", "Vale do Pôr do Sol, Dunas Douradas, Praia Coqueiral e Bosque Outonal."]]},
 		{"img": "brisa_2", "lines": [["Nina Turbo", "Você é da oficina da Lúcia? Que fofo. Eu sou a Nina Turbo."]]},
 		{"img": "brisa_3", "lines": [["Nina Turbo", "Essa copa é minha desde o kart mirim. Vai se acostumando com a minha traseira."]]},
 	]},

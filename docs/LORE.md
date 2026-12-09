@@ -29,7 +29,7 @@ são o resto do grid.
 
 1. **Prólogo, o convite.** Um piloto se machuca e sobra uma vaga no Circuito. Dona Lúcia tira o
    velho Vortex da lona e te inscreve.
-2. **Copa Brisa** (Sunset Valley, Dunas Douradas, Praia Coqueiral, Bosque Outonal). Ninguém conhece
+2. **Copa Brisa** (Vale do Pôr do Sol, Dunas Douradas, Praia Coqueiral, Bosque Outonal). Ninguém conhece
    você, e a Nina acha que você não passa da primeira etapa. O pódio traz os primeiros patrocinadores.
 3. **Copa Trovão** (Pico Nevado, Cânion Vermelho, Avenida Neon, Charneca da Névoa). Neve, terra,
    chuva e neblina, com o Rex sem deixar espaço. Uma ultrapassagem limpa conquista o respeito dele.
