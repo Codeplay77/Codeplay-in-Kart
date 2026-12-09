@@ -3,6 +3,34 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
+## [Não lançado]
+
+### Adicionado
+
+- **História no modo carreira** ([docs/LORE.md](docs/LORE.md)): a temporada do Circuito Codeplay, do convite ao título, em cenas entre as copas, com falas e música. Cada cena é uma sequência de ilustrações em 3D estilizado, quase sempre uma por fala, com um movimento lento de câmera; os karts são os do jogo.
+  - A abertura de cada copa toca na primeira vez que ela é disputada (antes da primeira, o prólogo), e o capítulo seguinte toca depois do pódio. O final pede o ouro na Copa Lendária.
+  - Cada copa tem um rival (Nina Turbo, Rex Pistão, Zoe Ignição e Lia Nitro), que larga na pole com kart e cores próprios e corre no topo da faixa de habilidade da IA.
+  - O botão **História**, na tela da carreira, revê os capítulos já vistos.
+  - Clique, toque, Enter ou A avançam as falas; Esc, B ou **Pular** encerram a cena.
+- **Abertura e logo novos:** o jogo abre com o logo novo (`docs/brand/`) no lugar do logo da Godot, com o crédito do estúdio pequeno no rodapé. Em seguida entra a arte de uma corrida na Avenida Neon, o logo sobe para o canto e aparece o slogan. A abertura dura ~3 s, e qualquer toque, clique, tecla ou botão pula. O menu principal também mostra o logo, no lugar do título em texto.
+- **Tela de carregamento da corrida:** mostra o nome, a arte e o traçado da pista enquanto a corrida é montada e os shaders aquecem, em vez de a tela parecer travada. A contagem só começa quando ela sai. No online, cada jogador só avisa que carregou depois disso.
+
+### Alterado
+
+- **Desempenho, com a mesma imagem:** os materiais simples (sem textura nem transparência) de cada kart e de cada peça de decoração viram uma superfície só, com um shader único (`scripts/track/mesh_merge.gd`). Os LODs continuam.
+  - Um prédio da Avenida Neon passa de 10 draw calls por passada para 1, e um kart de 59 para 19.
+  - Na corrida, os draw calls caem pela metade ou mais (Avenida Neon: de ~1700 para ~550).
+  - O tempo de CPU de renderização cai ~45%, e o pior quadro (p99) fica 20 a 35% menor.
+  - Custo: ~0,4 s a mais no primeiro carregamento de cada peça, porque a geometria juntada fica em cache para as próximas corridas.
+  - Custo: ~30 MB a mais de memória de vídeo, porque cada kart tem a sua cópia com as próprias cores.
+- **Opções de acordo com o aparelho:** o VSync só aparece no PC. A explicação das qualidades gráficas descreve o que cada uma muda no celular. As opções de toque só aparecem com tela de toque, e a coluna **Teclado** da aba Controles só aparece com teclado.
+- A troca entre telas passa por um quadro azul-escuro, em vez de cinza.
+- **Ícone novo:** o kart do jogador em 3D, no Android, no Windows e na loja. No Android, o ícone deixa de aparecer cortado e, com os ícones temáticos do Android 13+, deixa de mostrar o robô da Godot.
+
+### Corrigido
+
+- **Tela cheia no celular:** no Android, a opção **Modo de tela**, que começava em "Janela", desligava o modo imersivo, e as barras de status e de navegação ficavam visíveis durante o jogo. No celular, **Modo de tela** e **Resolução (janela)** saíram da aba Vídeo e não são mais aplicadas: o jogo sempre ocupa a tela toda.
+
 ## [1.1.0] - 2026-12-06
 
 ### Adicionado

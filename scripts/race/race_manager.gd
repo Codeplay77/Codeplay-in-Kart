@@ -23,6 +23,7 @@ var laps := 3
 var race_time := 0.0
 var started := false
 var finished_all := false
+var _loading := true # até a tela de carregamento sair (ver _end_loading)
 var _countdown := 4.0
 var _last_tick := 4
 var _start_press_time := -1.0
@@ -85,11 +86,14 @@ func _ready() -> void:
 			player = k
 			k.controller = PlayerController.new()
 		else:
+			var ai_skill := skill * _rng.randf_range(0.97, 1.03)
 			if i < roster.size():
 				k.setup(roster[i].config, roster[i].name)
+				if roster[i].get("rival", false):
+					ai_skill = skill * 1.03 # rival da copa (Story): sempre no topo da faixa da IA
 			else:
 				k.setup(KartCatalog.random_config(_rng), names[i % names.size()])
-			k.controller = AIController.new(track, self, skill * _rng.randf_range(0.97, 1.03), _rng.randi())
+			k.controller = AIController.new(track, self, ai_skill, _rng.randi())
 		k.place_at(track.get_grid_transform(i))
 		k.track_offset = track.get_offset(k.global_position)
 		k.race_distance = k.track_offset - track.length if k.track_offset > track.length * 0.5 else k.track_offset
@@ -140,7 +144,7 @@ func _ready() -> void:
 		post.target = player
 		add_child(post)
 
-	ShaderWarmup.run(self, player)
+	var warmup := ShaderWarmup.run(self, player)
 	hud = load("res://scripts/ui/hud.gd").new()
 	hud.race = self
 	add_child(hud)
@@ -149,6 +153,23 @@ func _ready() -> void:
 	if online:
 		_by_slot = karts.duplicate()
 		_waiting_net = not Net.go_received
+	_end_loading(warmup)
+
+
+## A pista já desenha atrás da tela de carregamento: ela sai (e a contagem começa) quando o
+## ShaderWarmup termina e a pista já foi desenhada ao menos 10 vezes, ou depois de 8 s. No online,
+## só então avisa o anfitrião, que larga quando todos estiverem prontos.
+func _end_loading(warmup: Node) -> void:
+	var frames := 0
+	var t0 := Time.get_ticks_msec()
+	while (is_instance_valid(warmup) or frames < 10) and Time.get_ticks_msec() - t0 < 8000:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		frames += 1
+	_loading = false
+	LoadingScreen.close()
+	if online:
 		Net.report_loaded()
 
 
@@ -162,6 +183,8 @@ func _physics_process(delta: float) -> void:
 		_send_states(delta)
 		if _waiting_net:
 			return
+	if _loading:
+		return
 	if not started:
 		_countdown -= delta
 		var tick := ceili(_countdown)

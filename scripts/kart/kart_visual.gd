@@ -120,6 +120,26 @@ func apply_colors(cfg: Dictionary) -> void:
 			mi.set_surface_override_material(i, _tinted(base, slot, cfg[slot]))
 
 
+## Na corrida, as cores não mudam mais: junta os materiais simples de cada peça (MeshMerge).
+## Um kart cai de ~59 para ~20 draw calls por passada. Não usar na garagem (apply_colors ao vivo).
+func merge_materials() -> void:
+	var done := {} # as 4 rodas usam a mesma malha e os mesmos materiais
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null:
+			continue
+		var mats := []
+		var key := str(mi.mesh.get_instance_id())
+		for i in mi.mesh.get_surface_count():
+			mats.append(mi.get_active_material(i))
+			key += ",%d" % mats[i].get_instance_id() if mats[i] else ",0"
+		if not done.has(key):
+			done[key] = MeshMerge.merged(mi.mesh, mats)
+		if done[key] != mi.mesh:
+			mi.mesh = done[key]
+			for i in mi.get_surface_override_material_count():
+				mi.set_surface_override_material(i, null)
+
+
 static func _tinted(base: Material, slot: String, color: Color) -> Material:
 	var key := "%s|%s|%s" % [base.get_instance_id(), slot, color.to_html()]
 	if _material_cache.has(key):

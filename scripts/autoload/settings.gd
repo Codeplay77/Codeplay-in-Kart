@@ -148,7 +148,8 @@ func _apply(section: String, key: String) -> void:
 
 
 func _apply_video(key: String, v: Variant) -> void:
-	if DisplayServer.get_name() == "headless":
+	# No Android o tamanho é ignorado, e "Janela" desliga o modo imersivo (aparecem as barras do sistema).
+	if DisplayServer.get_name() == "headless" or (is_mobile() and key in ["window_mode", "resolution"]):
 		return
 	var root := get_tree().root
 	match key:

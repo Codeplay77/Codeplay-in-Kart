@@ -7,7 +7,9 @@ e informações secundárias. Os desenhos SVG são originais do projeto, sob CC0
 - `assets/ui/landscapes/`: nove ilustrações por tema. São artes conceituais;
   o desenho ao lado mostra o traçado real de cada pista.
 - `assets/ui/menu_overlay.svg`: moldura, faixas e gradientes do menu.
-- `icon.svg`: ícone principal editável; `assets/ui/app_icon.png` e `.ico` são derivados.
+- Ícone do jogo: `docs/brand/icone-kart-3d.png` e a silhueta `icone-kart-mono.png` (geradas com IA,
+  ver CREDITS.md). `tools/ui/build_icons.py` gera delas `assets/ui/app_icon.png`, o `.ico` e as camadas do
+  Android em `assets/ui/android/`, usadas pelos presets do Android.
 - `scripts/ui/ui_theme.gd`: estilos, fontes, cores e helpers comuns.
 
 ## Regerar
@@ -16,7 +18,6 @@ Na raiz do projeto, com Godot no PATH:
 
 ```powershell
 python tools/ui/generate_art.py
-godot --headless --path . --script tools/ui/rasterize_icon.gd
 python tools/ui/build_icons.py
 godot --headless --path . --editor --import
 ```

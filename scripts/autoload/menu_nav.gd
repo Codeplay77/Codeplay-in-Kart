@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 
 func _menu_active() -> bool:
 	var s := get_tree().current_scene
-	if s == null:
+	if s == null or "cinematic" in s: # cenas da história têm as próprias dicas
 		return false
 	if s is RaceManager:
 		var r := s as RaceManager

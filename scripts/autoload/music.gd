@@ -56,6 +56,12 @@ func play_victory() -> void:
 	_play(_pick(VICTORY, randi()))
 
 
+## Uma faixa específica (caminho relativo a DIR), em loop. Usada pela história.
+func play_file(file: String) -> void:
+	if ResourceLoader.exists(DIR + file):
+		_play(file)
+
+
 func play_finish(place: int, total: int) -> void:
 	var jingle := JINGLE_WIN if place <= 3 else (JINGLE_GOOD if place <= maxi(total / 2, 4) else JINGLE_LOSE)
 	if not ResourceLoader.exists(DIR + jingle):

@@ -9,10 +9,11 @@ const LIFETIME := 1.2
 var _kart: Kart
 
 
-static func run(parent: Node, kart: Kart) -> void:
+static func run(parent: Node, kart: Kart) -> ShaderWarmup:
 	var w := ShaderWarmup.new()
 	w._kart = kart
 	parent.add_child(w)
+	return w
 
 
 func _ready() -> void:

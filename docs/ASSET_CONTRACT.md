@@ -71,3 +71,7 @@ O jogo troca a cor de materiais pelo **nome** (prefixo). Nomes exatos:
 
 Use apenas valores escalares do Principled BSDF (cor base, metálico, rugosidade, emissão,
 clearcoat) — texturas procedurais do Blender não são exportadas para glTF.
+
+Na corrida, `scripts/track/mesh_merge.gd` junta numa superfície só (um draw call) todos os
+materiais assim de cada malha de kart e de decoração, sem mudar a imagem. Material com textura,
+transparência (`glass`) ou outro modo de luz continua separado e custa um draw call a mais.

@@ -1326,7 +1326,7 @@ func scatter(prop: String, transforms: Array[Transform3D], cast_shadows := true,
 			mesh = _mirrored_mesh(mesh)
 			var m := Basis.from_scale(Vector3(-1, 1, 1))
 			rel = Transform3D(m, Vector3.ZERO) * rel * Transform3D(m, Vector3.ZERO)
-		parts.append([mesh, rel])
+		parts.append([MeshMerge.merged(mesh), rel])
 	root.free()
 	if ground_snap:
 		var box := AABB()

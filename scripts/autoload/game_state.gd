@@ -5,6 +5,7 @@ const RACE_SCENE := "res://scenes/race.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const CAREER_SCENE := "res://scenes/ui/career.tscn"
 const CUP_RESULTS_SCENE := "res://scenes/ui/cup_results.tscn"
+const STORY_SCENE := "res://scenes/ui/story.tscn"
 
 var player_config: Dictionary = KartCatalog.default_config()
 var race_settings := {
@@ -13,11 +14,13 @@ var race_settings := {
 	"ai_count": 7,
 	"class": 1,
 }
-## Progresso da carreira: melhores troféus por copa/classe (1 = ouro, 2 = prata, 3 = bronze)
-## e peças desbloqueadas ("body:bolt", ...).
-var progress := {"trophies": {}, "unlocked": []}
+## Progresso da carreira: melhores troféus por copa/classe (1 = ouro, 2 = prata, 3 = bronze),
+## peças desbloqueadas ("body:bolt", ...) e capítulos da história já vistos (Story.CHAPTERS).
+var progress := {"trophies": {}, "unlocked": [], "story": []}
 var career := {}
 var last_results: Array = []
+var story_queue: Array = [] # capítulos que a cena da história vai tocar
+var story_next := "" # cena depois deles
 
 
 func _ready() -> void:
@@ -32,6 +35,7 @@ func save_garage() -> void:
 		cf.set_value("race", k, race_settings[k])
 	cf.set_value("progress", "trophies", progress.trophies)
 	cf.set_value("progress", "unlocked", progress.unlocked)
+	cf.set_value("progress", "story", progress.story)
 	var err := cf.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Não foi possível salvar: %s" % error_string(err))
@@ -54,6 +58,7 @@ func load_garage() -> void:
 		race_settings.track = "sunset_valley"
 	progress.trophies = cf.get_value("progress", "trophies", {})
 	progress.unlocked = cf.get_value("progress", "unlocked", [])
+	progress.story = cf.get_value("progress", "story", [])
 	for kind: String in ["body", "wheels", "spoiler"]:
 		if not is_part_unlocked(kind, player_config[kind]):
 			player_config[kind] = defaults[kind]
@@ -122,16 +127,35 @@ func start_cup(cup_id: String, class_idx: int) -> void:
 	rng.randomize()
 	var names := RaceManager.AI_NAMES.duplicate()
 	names.erase(player_name()) # pontos da copa são somados por nome
-	names.shuffle()
 	var roster: Array = []
-	for i in 7:
+	var rival := Story.rival(cup_id)
+	if rival.has("name") and rival.name in names: # o rival larga na pole (vaga 0 do grid)
+		names.erase(rival.name)
+		roster.append({"name": rival.name, "config": rival.config, "rival": true})
+	names.shuffle()
+	for i in 7 - roster.size():
 		var cfg := KartCatalog.random_config(rng)
 		roster.append({"name": names[i], "config": cfg})
 	career = {
 		"cup": cup_id, "class": class_idx, "race": 0, "roster": roster,
 		"points": {}, "history": [],
 	}
-	goto_scene(RACE_SCENE)
+	var intro := Story.intro(cup_id, progress.story)
+	if intro.is_empty():
+		goto_scene(RACE_SCENE)
+	else:
+		play_story(intro, RACE_SCENE)
+
+
+## Toca capítulos da história e depois vai para `next_scene`. Ficam marcados como vistos.
+func play_story(chapters: Array, next_scene: String) -> void:
+	story_queue = chapters
+	story_next = next_scene
+	for c: String in chapters:
+		if not c in progress.story:
+			progress.story.append(c)
+	save_garage()
+	goto_scene(STORY_SCENE)
 
 
 func record_race(results: Array) -> void:
@@ -197,4 +221,12 @@ func leave_career() -> void:
 
 func goto_scene(path: String) -> void:
 	get_tree().paused = false
+	if path == RACE_SCENE:
+		if not LoadingScreen.open(get_tree(), current_track_id()):
+			return # a corrida já está carregando
+		# Montar a corrida trava a tela: espera a tela de carregamento ser desenhada antes.
+		await get_tree().process_frame
+		await get_tree().process_frame
+	else:
+		LoadingScreen.close()
 	get_tree().change_scene_to_file.call_deferred(path)

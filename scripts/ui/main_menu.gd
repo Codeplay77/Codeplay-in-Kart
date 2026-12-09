@@ -34,16 +34,13 @@ func _ready() -> void:
 	var eyebrow := UITheme.label("KART ARCADE  /  ESCOLHA SEU CAMINHO", 17, UITheme.CYAN)
 	eyebrow.position = Vector2(84, 65)
 	root.add_child(eyebrow)
-	var title := UITheme.label("CODEPLAY", 82, UITheme.TEXT, true, 0)
-	title.position = Vector2(78, 100)
-	root.add_child(title)
-	var title2 := UITheme.label("IN KART", 98, UITheme.ACCENT, true, 0)
-	title2.position = Vector2(78, 175)
-	root.add_child(title2)
+	var logo := UITheme.artwork("res://assets/ui/logo.png", Vector2(580, 167)) # o logo da abertura, recortado
+	logo.position = Vector2(25, 102) # a perna do K alinhada com os botões; as linhas de velocidade ficam à esquerda
+	root.add_child(logo)
 	var sub := UITheme.label("Domine o drift. Conquiste cada curva.", 22, UITheme.MUTED)
 	sub.position = Vector2(84, 292)
 	root.add_child(sub)
-	_titles = [eyebrow, title, title2, sub]
+	_titles = [eyebrow, logo, sub]
 
 	_main_box = VBoxContainer.new()
 	_main_box.position = Vector2(84, 340)

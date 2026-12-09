@@ -168,22 +168,30 @@ func _build_ui() -> void:
 		var idx := TrackCatalog.CUPS.find(cup)
 		if idx >= 0 and idx < TrackCatalog.CUPS.size() - 1:
 			bottom.add_child(UITheme.label("%s liberada!" % TrackCatalog.CUPS[idx + 1].name, 22, TrackCatalog.CUPS[idx + 1].color, true, 6))
+	var outro := Story.outro(cup.id, int(_result.trophy), GameState.progress.story)
+	if Story.OUTRO.get(cup.id, "") == "final" and int(_result.trophy) > 1 and not "final" in GameState.progress.story:
+		bottom.add_child(UITheme.label("Só o ouro fecha a temporada. Tente de novo para ver o final.", 22, UITheme.ACCENT_2, true, 6))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	bottom.add_child(row)
 	var cont := Button.new()
 	cont.text = "Continuar"
 	cont.custom_minimum_size = Vector2(240, 58)
-	cont.pressed.connect(func() -> void:
-		GameState.leave_career()
-		GameState.goto_scene(GameState.CAREER_SCENE))
+	cont.pressed.connect(_leave.bind(GameState.CAREER_SCENE, outro))
 	row.add_child(cont)
 	if not unlocks.is_empty():
 		var gar := Button.new()
 		gar.text = "Ir para a garagem"
 		gar.custom_minimum_size = Vector2(280, 58)
-		gar.pressed.connect(func() -> void:
-			GameState.leave_career()
-			GameState.goto_scene("res://scenes/ui/garage.tscn"))
+		gar.pressed.connect(_leave.bind("res://scenes/ui/garage.tscn", outro))
 		row.add_child(gar)
 	cont.grab_focus.call_deferred()
+
+
+## Sai da copa; antes, o capítulo da história que o pódio liberou (se houver).
+func _leave(scene: String, outro: String) -> void:
+	GameState.leave_career()
+	if outro != "":
+		GameState.play_story([outro], scene)
+	else:
+		GameState.goto_scene(scene)

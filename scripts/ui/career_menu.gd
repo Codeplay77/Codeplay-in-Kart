@@ -31,7 +31,7 @@ func _ready() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(shade)
 
-	UITheme.page_header(_root, "CARREIRA", "Quatro copas. Uma trajetória até o topo.", "trophy")
+	UITheme.page_header(_root, "CARREIRA", "Circuito Codeplay: quatro copas, uma temporada.", "trophy")
 
 	var cls_row := HBoxContainer.new()
 	cls_row.position = Vector2(52, 118)
@@ -70,6 +70,15 @@ func _ready() -> void:
 	back.position = Vector2(48, -90)
 	back.pressed.connect(func() -> void: GameState.goto_scene(GameState.MENU_SCENE))
 	_root.add_child(back)
+	if not GameState.progress.story.is_empty():
+		var story := Button.new()
+		story.text = "História"
+		UITheme.decorate_button(story, "helmet")
+		story.custom_minimum_size = Vector2(220, 56)
+		story.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		story.position = Vector2(264, -90)
+		story.pressed.connect(_open_story)
+		_root.add_child(story)
 	(func() -> void:
 		for c in _cards:
 			var b := c.find_child("Play", true, false) as Button
@@ -80,7 +89,53 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		GameState.goto_scene(GameState.MENU_SCENE)
+		var list := _root.get_node_or_null("StoryList")
+		if list:
+			list.queue_free()
+			get_viewport().set_input_as_handled()
+		else:
+			GameState.goto_scene(GameState.MENU_SCENE)
+
+
+## Lista dos capítulos já vistos, para rever.
+func _open_story() -> void:
+	var dim := ColorRect.new()
+	dim.name = "StoryList"
+	dim.color = Color(0, 0, 0, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	v.add_child(UITheme.label("HISTÓRIA", 32, UITheme.ACCENT_2, true))
+	var buttons: Array[Button] = []
+	for id: String in Story.ORDER:
+		if id in GameState.progress.story:
+			var b := Button.new()
+			b.text = Story.CHAPTERS[id].name
+			b.pressed.connect(GameState.play_story.bind([id], GameState.CAREER_SCENE))
+			buttons.append(b)
+	var close := Button.new()
+	close.text = "Fechar"
+	UITheme.decorate_button(close, "back")
+	close.pressed.connect(dim.queue_free)
+	buttons.append(close)
+	for i in buttons.size():
+		var b := buttons[i]
+		b.custom_minimum_size = Vector2(480, 52)
+		v.add_child(b)
+	for i in buttons.size(): # o foco do controle não sai da lista
+		var b := buttons[i]
+		b.focus_neighbor_left = b.get_path()
+		b.focus_neighbor_right = b.get_path()
+		b.focus_neighbor_top = buttons[i - 1].get_path()
+		b.focus_neighbor_bottom = buttons[(i + 1) % buttons.size()].get_path()
+	buttons[0].grab_focus()
 
 
 func nav_tab(dir: int) -> void:
@@ -116,6 +171,8 @@ func _build_card(index: int) -> Control:
 	trophy.name = "Trophy"
 	trophy.custom_minimum_size = Vector2(44, 44)
 	head.add_child(trophy)
+	if Story.RIVALS.has(cup.id):
+		v.add_child(UITheme.label("Rival: %s" % Story.RIVALS[cup.id].name, 17, UITheme.MUTED))
 
 	var grid := GridContainer.new()
 	grid.columns = 2

@@ -128,6 +128,7 @@ func setup(cfg: Dictionary, name_: String) -> void:
 	offroad_factor = 0.42 + stats.offroad * 0.045
 	mass = 110.0 + stats.weight * 14.0
 	visual.build(cfg)
+	visual.merge_materials()
 	_setup_fx()
 
 

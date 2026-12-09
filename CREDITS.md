@@ -1,6 +1,6 @@
 # Créditos de recursos de terceiros
 
-Ícones e ilustrações da interface em `assets/ui/`, além de `icon.svg`: arte vetorial
+Ícones e ilustrações em SVG da interface em `assets/ui/`: arte vetorial
 original deste projeto, sob a licença CC0 1.0. Fontes editáveis e instruções de build
 em [docs/UI_ART.md](docs/UI_ART.md).
 
@@ -41,6 +41,22 @@ O multijogador online usa a [Epic Online Services](https://dev.epicgames.com/doc
 (SDK da Epic Games, com licença própria) pelo plugin
 [EOSG](https://github.com/3ddelano/epic-online-services-godot), de Delano Lourenco (MIT). Os dois vão
 nos builds, mas não neste repositório.
+
+## Logo, ícone e abertura
+
+Foram gerados com IA (modelo de imagem da OpenAI, pelo Codex):
+- o logo do jogo (`docs/brand/logo-codeplay-in-kart.png`, recortado em `assets/ui/logo.png` para o menu);
+- o ícone (`docs/brand/icone-kart-3d.png` e a silhueta `icone-kart-mono.png`), de onde saem
+  `assets/ui/app_icon.*` e `assets/ui/android/`;
+- a arte da abertura (`assets/ui/keyart.jpg`).
+
+As camadas da tela de abertura (`assets/ui/splash*.png`) juntam o logo do jogo ao logo do CodePlay, do autor.
+
+## História do modo carreira
+
+As ilustrações de `assets/story/*.jpg` foram geradas com IA (modelo de imagem da OpenAI, pelo Codex),
+a partir de uma ficha de personagens e de renders dos karts do jogo. O processo está em
+[docs/LORE.md](docs/LORE.md).
 
 ## Áudio
 

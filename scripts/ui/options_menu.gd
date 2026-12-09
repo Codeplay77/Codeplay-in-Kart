@@ -130,15 +130,16 @@ func _slider(grid: GridContainer, text: String, current: float, min_v: float, ma
 
 func _build_video() -> void:
 	var g := _page("Vídeo")
-	_option(g, "Modo de tela", Settings.WINDOW_MODES, int(Settings.get_value("video", "window_mode", 0)),
-		func(i: int) -> void: Settings.set_value("video", "window_mode", i))
-	var res := []
-	for r: Vector2i in Settings.RESOLUTIONS:
-		res.append("%d × %d" % [r.x, r.y])
-	_option(g, "Resolução (janela)", res, int(Settings.get_value("video", "resolution", 2)),
-		func(i: int) -> void: Settings.set_value("video", "resolution", i))
-	_check(g, "Sincronização vertical (VSync)", bool(Settings.get_value("video", "vsync", true)),
-		func(on: bool) -> void: Settings.set_value("video", "vsync", on))
+	if not Settings.is_mobile(): # no celular o jogo sempre ocupa a tela toda, sincronizado com ela
+		_option(g, "Modo de tela", Settings.WINDOW_MODES, int(Settings.get_value("video", "window_mode", 0)),
+			func(i: int) -> void: Settings.set_value("video", "window_mode", i))
+		var res := []
+		for r: Vector2i in Settings.RESOLUTIONS:
+			res.append("%d × %d" % [r.x, r.y])
+		_option(g, "Resolução (janela)", res, int(Settings.get_value("video", "resolution", 2)),
+			func(i: int) -> void: Settings.set_value("video", "resolution", i))
+		_check(g, "Sincronização vertical (VSync)", bool(Settings.get_value("video", "vsync", true)),
+			func(on: bool) -> void: Settings.set_value("video", "vsync", on))
 	var fps := []
 	for f: int in Settings.FPS_LIMITS:
 		fps.append("Sem limite" if f == 0 else str(f))
@@ -152,7 +153,10 @@ func _build_graphics() -> void:
 	var g := _page("Gráficos")
 	_option(g, "Qualidade gráfica", Settings.QUALITY_NAMES, Settings.quality(),
 		func(i: int) -> void: Settings.set_value("quality", "preset", i))
-	var info := UITheme.label("Baixa: sem MSAA/SSAO, sombras curtas, menos vegetação.\nMédia: SSAO e brilho, FXAA.\nAlta: MSAA 2x, sombras 4K (padrão).\nUltra: MSAA 4x, sombras longas e suaves, mais vegetação.\n\nMudanças de vegetação e sombras valem a partir da próxima corrida.", 18, UITheme.MUTED)
+	var presets := "Baixa: sem MSAA/SSAO, sombras curtas, menos vegetação.\nMédia: SSAO e brilho, FXAA.\nAlta: MSAA 2x, sombras 4K (padrão).\nUltra: MSAA 4x, sombras longas e suaves, mais vegetação."
+	if Settings.is_mobile(): # o celular não tem MSAA nem SSAO (ver Settings._apply_quality)
+		presets = "Baixa: sombras curtas, pouca vegetação (padrão).\nMédia: sombras um pouco mais longas, mais vegetação.\nAlta: brilho, sombras mais nítidas, clima (neve, folhas, brasas).\nUltra: antisserrilhado SMAA, sombras longas, mais vegetação."
+	var info := UITheme.label(presets + "\n\nMudanças de vegetação e sombras valem a partir da próxima corrida.", 18, UITheme.MUTED)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size = Vector2(300, 0)
 	g.add_child(Control.new())
@@ -198,12 +202,13 @@ func _build_gameplay() -> void:
 				Input.start_joy_vibration(InputSetup.last_pad, 0.4, 0.6, 0.25))
 	_slider(g, "Zona morta do analógico", float(Settings.get_value("gameplay", "deadzone", 0.25)), 0.05, 0.6, 0.05,
 		func(v: float) -> void: Settings.set_value("gameplay", "deadzone", v))
-	_option(g, "Direção no toque", TouchControls.STEER_MODES, int(Settings.get_value("gameplay", "touch_steer", 0)),
-		func(i: int) -> void: Settings.set_value("gameplay", "touch_steer", i))
-	_check(g, "Aceleração automática (toque)", bool(Settings.get_value("gameplay", "touch_auto_gas", true)),
-		func(on: bool) -> void: Settings.set_value("gameplay", "touch_auto_gas", on))
-	_slider(g, "Opacidade dos botões de toque", float(Settings.get_value("gameplay", "touch_opacity", 0.55)), 0.2, 1.0, 0.05,
-		func(v: float) -> void: Settings.set_value("gameplay", "touch_opacity", v))
+	if DisplayServer.is_touchscreen_available(): # celular, ou PC com tela de toque
+		_option(g, "Direção no toque", TouchControls.STEER_MODES, int(Settings.get_value("gameplay", "touch_steer", 0)),
+			func(i: int) -> void: Settings.set_value("gameplay", "touch_steer", i))
+		_check(g, "Aceleração automática (toque)", bool(Settings.get_value("gameplay", "touch_auto_gas", true)),
+			func(on: bool) -> void: Settings.set_value("gameplay", "touch_auto_gas", on))
+		_slider(g, "Opacidade dos botões de toque", float(Settings.get_value("gameplay", "touch_opacity", 0.55)), 0.2, 1.0, 0.05,
+			func(v: float) -> void: Settings.set_value("gameplay", "touch_opacity", v))
 	_label(g, "Progresso da carreira")
 	var reset := Button.new()
 	reset.text = "Apagar progresso…"
@@ -224,24 +229,28 @@ func _build_gameplay() -> void:
 
 func _build_controls() -> void:
 	var g := _page("Controles")
-	g.columns = 3
+	var keys := not Settings.is_mobile() or DisplayServer.has_hardware_keyboard() # celular sem teclado: só o controle
+	g.columns = 3 if keys else 2
 	g.add_theme_constant_override("v_separation", 8)
 	g.add_child(UITheme.label("Ação", 18, UITheme.MUTED))
-	g.add_child(UITheme.label("Teclado", 18, UITheme.MUTED))
+	if keys:
+		g.add_child(UITheme.label("Teclado", 18, UITheme.MUTED))
 	g.add_child(UITheme.label("Controle", 18, UITheme.MUTED))
 	for action: String in Settings.REBINDABLE:
 		_label(g, Settings.REBINDABLE[action])
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(260, 40)
-		b.pressed.connect(_start_rebind.bind(action, false))
-		g.add_child(b)
-		_bind_buttons[action] = b
+		if keys:
+			var b := Button.new()
+			b.custom_minimum_size = Vector2(260, 40)
+			b.pressed.connect(_start_rebind.bind(action, false))
+			g.add_child(b)
+			_bind_buttons[action] = b
 		var pb := Button.new()
 		pb.custom_minimum_size = Vector2(260, 40)
 		pb.pressed.connect(_start_rebind.bind(action, true))
 		g.add_child(pb)
 		_pad_buttons[action] = pb
-	g.add_child(Control.new())
+	if keys:
+		g.add_child(Control.new())
 	var reset := Button.new()
 	reset.text = "Restaurar padrão"
 	reset.custom_minimum_size = Vector2(260, 44)
@@ -259,6 +268,7 @@ func _build_controls() -> void:
 func _refresh_binds() -> void:
 	for action: String in _bind_buttons:
 		(_bind_buttons[action] as Button).text = OS.get_keycode_string(Settings.key_for(action))
+	for action: String in _pad_buttons:
 		(_pad_buttons[action] as Button).text = InputSetup.pad_label(Settings.pad_for(action))
 
 

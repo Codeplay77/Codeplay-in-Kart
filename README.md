@@ -47,6 +47,9 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
 - **Modo carreira**: 4 copas × 4 corridas, classes 50cc/100cc/150cc, pontuação por corrida,
   pódio 3D com troféus (ouro/prata/bronze), copas e **peças desbloqueáveis** (Bolt, Mantis, Titã,
   rodas Raio Retrô e Neon, aerofólios Rabo de Pato e Halo).
+- **História da carreira** ([docs/LORE.md](docs/LORE.md)): a temporada do Circuito Codeplay contada
+  em cenas entre as copas, com ilustrações, vídeos curtos e falas. Cada copa tem um rival que larga
+  na pole, e o botão **História** revê o que já passou.
 - **Opções**: modo de tela, resolução, VSync, limite de FPS, escala 3D (FSR2), qualidade gráfica
   (Baixa/Média/Alta/Ultra), volumes, câmera, km/h ou mph, minimapa, contador de FPS e
   **remapeamento de teclas**.
