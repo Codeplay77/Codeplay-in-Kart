@@ -5,7 +5,9 @@ var _cfg: Dictionary
 var _part_labels := {}
 var _stat_bars := {}
 var _desc: Label
-var _swatch_groups := {}
+var _slot: String = KartCatalog.COLOR_SLOTS.keys()[0]
+var _chips := {}
+var _swatches: Array[Button] = []
 var _last_unlocked := {}
 var _lock_label: Label
 var _hint: Label
@@ -63,8 +65,7 @@ func _ready() -> void:
 	_part_selector(lv, "spoiler", "Aerofólio", KartCatalog.SPOILERS)
 
 	lv.add_child(HSeparator.new())
-	for slot: String in KartCatalog.COLOR_SLOTS:
-		_color_row(lv, slot, KartCatalog.COLOR_SLOTS[slot])
+	_color_picker(lv)
 
 	var right := PanelContainer.new()
 	right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -166,36 +167,64 @@ func _part_selector(parent: Control, key: String, title: String, catalog: Dictio
 	next.pressed.connect(cycle.bind(1))
 
 
-func _color_row(parent: Control, slot: String, title: String) -> void:
+# À esquerda escolhe a parte, à direita a cor: uma paleta só, com alvos grandes para o dedo.
+func _color_picker(parent: Control) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	row.add_child(_fixed(UITheme.label(title, 19, UITheme.MUTED), 150))
-	var flow := HFlowContainer.new()
-	flow.custom_minimum_size = Vector2(380, 0)
-	flow.add_theme_constant_override("h_separation", 4)
-	flow.add_theme_constant_override("v_separation", 4)
-	row.add_child(flow)
-	var group: Array[Button] = []
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+	var slots := VBoxContainer.new()
+	slots.add_theme_constant_override("separation", 6)
+	row.add_child(slots)
+	var group := ButtonGroup.new()
+	for slot: String in KartCatalog.COLOR_SLOTS:
+		var b := Button.new()
+		b.text = KartCatalog.COLOR_SLOTS[slot]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(216, 48)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = slot == _slot
+		b.pressed.connect(func() -> void:
+			_slot = slot
+			_refresh())
+		var chip := Panel.new()
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		chip.position = Vector2(176, 11)
+		chip.size = Vector2(26, 26)
+		var sb := UITheme.box(Color.WHITE, 6, 2, Color(1, 1, 1, 0.6), 0)
+		chip.add_theme_stylebox_override("panel", sb)
+		b.add_child(chip)
+		_chips[slot] = sb
+		slots.add_child(b)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	row.add_child(grid)
 	for c: Color in KartCatalog.PALETTE:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(20, 20)
-		b.focus_mode = Control.FOCUS_ALL
-		var ring := UITheme.box(Color.TRANSPARENT, 7, 3, Color.WHITE, 0)
+		b.custom_minimum_size = Vector2(74, 74)
+		b.toggle_mode = true
+		var ring := UITheme.box(Color.TRANSPARENT, 14, 3, Color.WHITE, 0)
 		ring.set_expand_margin_all(4.0)
 		b.add_theme_stylebox_override("focus", ring)
-		b.add_theme_stylebox_override("normal", UITheme.box(c, 5, 2, Color(0, 0, 0, 0.5), 0))
-		b.add_theme_stylebox_override("hover", UITheme.box(c.lightened(0.15), 5, 2, Color.WHITE, 0))
-		b.add_theme_stylebox_override("pressed", UITheme.box(c, 5, 3, UITheme.ACCENT_2, 0))
-		b.toggle_mode = true
+		b.add_theme_stylebox_override("normal", UITheme.box(c, 10, 2, Color(0, 0, 0, 0.5), 0))
+		b.add_theme_stylebox_override("hover", UITheme.box(c.lightened(0.15), 10, 2, Color.WHITE, 0))
+		var on := UITheme.box(c, 10, 4, Color.WHITE, 0)
+		b.add_theme_stylebox_override("pressed", on)
+		b.add_theme_stylebox_override("hover_pressed", on) # sem isto o tema cobre a cor escolhida de marrom
 		b.set_meta("color", c)
+		var mark := Color.BLACK if c.get_luminance() > 0.5 else Color.WHITE
+		b.draw.connect(func() -> void:
+			if b.button_pressed:
+				b.draw_polyline(PackedVector2Array([Vector2(22, 38), Vector2(33, 49), Vector2(53, 26)]), mark, 7.0, true))
 		b.pressed.connect(func() -> void:
-			_cfg[slot] = c
+			_cfg[_slot] = c
 			_showroom.kart.apply_colors(_cfg)
 			_refresh())
-		flow.add_child(b)
-		group.append(b)
-	_swatch_groups[slot] = group
-	parent.add_child(row)
+		grid.add_child(b)
+		_swatches.append(b)
 
 
 func _refresh() -> void:
@@ -214,9 +243,10 @@ func _refresh() -> void:
 	for key: String in _stat_bars:
 		var bar: ProgressBar = _stat_bars[key]
 		create_tween().tween_property(bar, "value", float(stats[key]), 0.25)
-	for slot: String in _swatch_groups:
-		for b: Button in _swatch_groups[slot]:
-			b.set_pressed_no_signal((b.get_meta("color") as Color).is_equal_approx(_cfg[slot]))
+	for slot: String in _chips:
+		(_chips[slot] as StyleBoxFlat).bg_color = _cfg[slot]
+	for b: Button in _swatches:
+		b.set_pressed_no_signal((b.get_meta("color") as Color).is_equal_approx(_cfg[_slot]))
 
 
 func _randomize() -> void:

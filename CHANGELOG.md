@@ -3,6 +3,12 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
+## [1.2.1] - 2026-12-14
+
+### Alterado
+
+- **Cores na garagem:** no lugar das seis fileiras de quadradinhos, a garagem mostra a lista das partes (pinturas, detalhes, aros, macacão e capacete), cada uma com a cor atual, e uma paleta única de botões grandes, fáceis de tocar no celular. A cor escolhida ganha borda branca e um ✓.
+
 ## [1.2.0] - 2026-12-09
 
 ### Adicionado
