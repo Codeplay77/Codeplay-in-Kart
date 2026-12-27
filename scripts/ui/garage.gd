@@ -20,8 +20,8 @@ func _ready() -> void:
 	for kind: String in ["body", "wheels", "spoiler"]:
 		_last_unlocked[kind] = _cfg[kind]
 	_showroom = Showroom.new()
-	_showroom.camera_offset = Vector3(-0.6, 1.9, 6.4)
-	_showroom.look_offset = Vector3(-0.55, 0.4, 0.0)
+	_showroom.camera_offset = Vector3(-0.75, 1.9, 6.4)
+	_showroom.look_offset = Vector3(-0.7, 0.4, 0.0)
 	add_child(_showroom)
 	_showroom.show_config(_cfg)
 
@@ -198,11 +198,18 @@ func _color_picker(parent: Control) -> void:
 		_chips[slot] = sb
 		slots.add_child(b)
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	row.add_child(grid)
-	for c: Color in KartCatalog.PALETTE:
+	var locked := {} # cor -> dica de como liberar
+	var colors := KartCatalog.PALETTE.duplicate()
+	for id: String in KartCatalog.LOCKED_COLORS:
+		var lc: Dictionary = KartCatalog.LOCKED_COLORS[id]
+		colors.append(lc.color)
+		if not "color:" + id in GameState.progress.unlocked:
+			locked[lc.color] = "Cor %s: %s." % [lc.name, GameState.part_unlock_hint("color", id)]
+	for c: Color in colors:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(74, 74)
 		b.toggle_mode = true
@@ -219,7 +226,16 @@ func _color_picker(parent: Control) -> void:
 		b.draw.connect(func() -> void:
 			if b.button_pressed:
 				b.draw_polyline(PackedVector2Array([Vector2(22, 38), Vector2(33, 49), Vector2(53, 26)]), mark, 7.0, true))
+		if locked.has(c):
+			b.icon = UITheme.icon("lock")
+			b.expand_icon = true
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.tooltip_text = locked[c]
 		b.pressed.connect(func() -> void:
+			if locked.has(c):
+				_refresh()
+				_lock_label.text = "BLOQUEADA — " + locked[c]
+				return
 			_cfg[_slot] = c
 			_showroom.kart.apply_colors(_cfg)
 			_refresh())
@@ -236,7 +252,7 @@ func _refresh() -> void:
 		lbl.text = cat[_cfg[kind]].name + ("" if unlocked else " (bloq.)")
 		lbl.label_settings.font_color = UITheme.TEXT if unlocked else Color(1.0, 0.6, 0.4)
 		if not unlocked:
-			locks.append("%s: ganhe um troféu na %s" % [cat[_cfg[kind]].name, GameState.part_unlock_cup(kind, _cfg[kind])])
+			locks.append("%s: %s" % [cat[_cfg[kind]].name, GameState.part_unlock_hint(kind, _cfg[kind])])
 	_lock_label.text = ("BLOQUEADO — " + "; ".join(locks) + ". Só peças liberadas são salvas.") if not locks.is_empty() else ""
 	_desc.text = KartCatalog.BODIES[_cfg.body].desc
 	var stats := KartCatalog.compute_stats(_cfg)

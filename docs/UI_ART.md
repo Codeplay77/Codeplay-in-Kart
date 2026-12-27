@@ -3,7 +3,7 @@
 A interface usa grafite/azul, laranja para ações principais e azul-claro para foco
 e informações secundárias. Os desenhos SVG são originais do projeto, sob CC0 1.0.
 
-- `assets/ui/icons/`: navegação, controles e itens (turbo, orbe, mina).
+- `assets/ui/icons/`: navegação, controles e itens (turbo, orbe, mina, escudo, mancha, onda de choque).
 - `assets/ui/landscapes/`: nove ilustrações por tema. São artes conceituais;
   o desenho ao lado mostra o traçado real de cada pista.
 - `assets/ui/menu_overlay.svg`: moldura, faixas e gradientes do menu.

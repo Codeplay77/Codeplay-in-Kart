@@ -1,6 +1,6 @@
 # Codeplay in Kart 🏁
 
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2.1-FFD18A)](CHANGELOG.md)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-1.3.1-FFD18A)](CHANGELOG.md)
 [![Licença: CC0-1.0](https://img.shields.io/badge/licen%C3%A7a-CC0%201.0-1EF5A6)](LICENSE)
 [![Godot 4.7](https://img.shields.io/badge/Godot-4.7-478CBF?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![Site](https://img.shields.io/badge/site-codeplay.com.br-FF7A3C)](https://codeplay.com.br)
@@ -35,7 +35,13 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
   aderência alta normal e deslizante no drift, turbo e rodada ao ser atingido.
 - **Drift com 3 níveis de mini-turbo** (faíscas azul → laranja → roxo).
 - **Turbo de largada**: acelere no último instante da contagem.
-- **Itens**: Turbo, Orbe (ricocheteia nas paredes e persegue o kart à frente) e Mina.
+- **Itens**: Turbo, Orbe (ricocheteia nas paredes e persegue o kart à frente), Mina, Escudo,
+  Mancha escorregadia e Onda de choque.
+- **Manchas na pista** (óleo, água ou gelo, conforme o tema), em lugares sorteados a cada corrida.
+- **Vácuo**: ande colado atrás de outro kart para ganhar um impulso.
+- **Contra o relógio** com o fantasma da sua melhor volta e recorde por pista e classe.
+- **Pistas espelhadas**: as 16 pistas também com esquerda e direita trocadas.
+- **Desafios** de corrida que liberam cores e peças.
 - **Garagem**: carroceria, rodas, aerofólio e 6 cores (pintura principal/secundária, detalhes,
   aros, macacão, capacete). Cada peça altera **velocidade, aceleração, controle, peso e off-road**.
 - **Multijogador** até 8 pilotos: **salas online** pela Epic Online Services (sem IP nem VPN)
@@ -89,11 +95,13 @@ scripts/
   autoload/      estado global, controles, configurações, música, sons e rede (Net)
   net/           lobby online pela Epic (EOS)
   kart/          física, visual modular, catálogo de peças, IA, áudio do motor
-  track/         gerador de pista, temas, shaders, caixas de item, placas de turbo
-  race/          gerenciador da corrida e câmera
+  track/         gerador de pista, temas, shaders, caixas de item, placas de turbo, manchas
+  race/          gerenciador da corrida, câmera, fantasma e desafios
   items/         orbe, mina, efeitos
   ui/            HUD, menu, garagem, opções, tema
 tools/
+  check_items.gd verificação das regras do jogo (como rodar: no próprio arquivo)
+  check_net_leave.gd multijogador: ninguém fica preso quando o outro sai (idem)
   audio/         tratamento e medição do áudio
   blender/       scripts que geram todos os modelos 3D
   track_gen/     gerador de traçados
@@ -167,8 +175,8 @@ Temas novos ficam em `scripts/track/track_themes.gd` (céu, sol, neblina, textur
 ## Roadmap
 
 - [ ] Multiplayer local em tela dividida
-- [ ] Modo contra o tempo com fantasma e recordes por pista
-- [ ] Mais itens e escudo
+- [x] Modo contra o tempo com fantasma e recordes por pista
+- [x] Mais itens e escudo
 - [ ] Decalques/adesivos e mais peças na garagem
 
 ## Versões

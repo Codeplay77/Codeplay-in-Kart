@@ -34,8 +34,11 @@ static func points_for(id: String) -> PackedVector3Array:
 		var t := (load(def.scene) as PackedScene).instantiate() as Track
 		ctrl = t._layout_points()
 		t.free()
-	elif TrackLayouts.LAYOUTS.has(id):
-		ctrl = PackedVector3Array(TrackLayouts.LAYOUTS[id].points)
+	elif TrackLayouts.LAYOUTS.has(TrackCatalog.base_id(id)):
+		ctrl = PackedVector3Array(TrackLayouts.LAYOUTS[TrackCatalog.base_id(id)].points)
+	if TrackCatalog.is_mirrored(id):
+		for i in ctrl.size():
+			ctrl[i].x = -ctrl[i].x
 	var curve := Curve3D.new()
 	var n := ctrl.size()
 	for i in n + 1:

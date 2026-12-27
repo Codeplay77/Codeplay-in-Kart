@@ -13,6 +13,7 @@ var race_settings := {
 	"laps": 3,
 	"ai_count": 7,
 	"class": 1,
+	"time_trial": false,
 }
 ## Progresso da carreira: melhores troféus por copa/classe (1 = ouro, 2 = prata, 3 = bronze),
 ## peças desbloqueadas ("body:bolt", ...) e capítulos da história já vistos (Story.CHAPTERS).
@@ -54,7 +55,7 @@ func load_garage() -> void:
 		var v: Variant = cf.get_value("race", k, race_settings[k])
 		if typeof(v) == typeof(race_settings[k]):
 			race_settings[k] = v
-	if not TrackCatalog.TRACKS.has(race_settings.track):
+	if not TrackCatalog.exists(race_settings.track):
 		race_settings.track = "sunset_valley"
 	progress.trophies = cf.get_value("progress", "trophies", {})
 	progress.unlocked = cf.get_value("progress", "unlocked", [])
@@ -73,12 +74,22 @@ func is_part_unlocked(kind: String, id: String) -> bool:
 	return ("%s:%s" % [kind, id]) in progress.unlocked
 
 
-func part_unlock_cup(kind: String, id: String) -> String:
+func part_unlock_hint(kind: String, id: String) -> String:
 	var key := "%s:%s" % [kind, id]
 	for c: Dictionary in TrackCatalog.CUPS:
 		if key in c.rewards:
-			return c.name
-	return ""
+			return "ganhe um troféu na %s" % c.name
+	return "complete o desafio “%s”" % Challenges.name_for(key)
+
+
+## Dá as recompensas dos desafios feitos na corrida e devolve só os que são novos.
+func complete_challenges(ids: Array[String]) -> Array[String]:
+	var fresh := ids.filter(func(id: String) -> bool: return not Challenges.LIST[id].reward in progress.unlocked)
+	for id: String in fresh:
+		progress.unlocked.append(Challenges.LIST[id].reward)
+	if not fresh.is_empty():
+		save_garage()
+	return fresh
 
 
 func cup_trophy(cup_id: String, class_idx: int = -1) -> int:
@@ -102,6 +113,11 @@ func is_career() -> bool:
 	return not career.is_empty()
 
 
+## Sozinho contra o próprio fantasma (só na corrida rápida).
+func is_time_trial() -> bool:
+	return not is_career() and race_settings.time_trial
+
+
 func current_track_id() -> String:
 	if is_career():
 		var cup := TrackCatalog.get_cup(career.cup)
@@ -119,6 +135,8 @@ func current_laps() -> int:
 
 
 func current_ai_count() -> int:
+	if is_time_trial():
+		return 0
 	return 7 if is_career() else int(race_settings.ai_count)
 
 

@@ -37,6 +37,15 @@ func _ready() -> void:
 	mine.process_mode = Node.PROCESS_MODE_DISABLED
 	root.add_child(mine)
 	mine.position = Vector3(1.5, 0, 0)
+	for kind in Puddle.KINDS:
+		var puddle := Puddle.create(kind)
+		puddle.process_mode = Node.PROCESS_MODE_DISABLED
+		root.add_child(puddle)
+		puddle.position = Vector3(-1.5, -0.5, 0)
+	var shield := MeshInstance3D.new()
+	shield.mesh = Kart._shield_sphere()
+	root.add_child(shield)
+	Effects.shock_ring(root, root.global_transform.translated(Vector3.DOWN * 0.5), 3.0)
 	Effects.burst(root, root.global_position, Color(0.3, 1.0, 0.9))
 	Effects.dust_puff(root, root.global_position, Color(0.6, 0.6, 0.6))
 	# Efeitos do kart que só aparecem no drift/turbo: cópias ligadas.

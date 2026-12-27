@@ -70,13 +70,21 @@ func _ready() -> void:
 	back.position = Vector2(48, -90)
 	back.pressed.connect(func() -> void: GameState.goto_scene(GameState.MENU_SCENE))
 	_root.add_child(back)
+	var challenges := Button.new()
+	challenges.text = "Desafios"
+	UITheme.decorate_button(challenges, "trophy")
+	challenges.custom_minimum_size = Vector2(220, 56)
+	challenges.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	challenges.position = Vector2(264, -90)
+	challenges.pressed.connect(_open_challenges)
+	_root.add_child(challenges)
 	if not GameState.progress.story.is_empty():
 		var story := Button.new()
 		story.text = "História"
 		UITheme.decorate_button(story, "helmet")
 		story.custom_minimum_size = Vector2(220, 56)
 		story.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-		story.position = Vector2(264, -90)
+		story.position = Vector2(500, -90)
 		story.pressed.connect(_open_story)
 		_root.add_child(story)
 	(func() -> void:
@@ -89,7 +97,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		var list := _root.get_node_or_null("StoryList")
+		var list := _root.get_node_or_null("Overlay")
 		if list:
 			list.queue_free()
 			get_viewport().set_input_as_handled()
@@ -97,10 +105,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameState.goto_scene(GameState.MENU_SCENE)
 
 
-## Lista dos capítulos já vistos, para rever.
-func _open_story() -> void:
+## Janela por cima da tela, com título. Devolve a caixa onde entra o conteúdo.
+func _open_overlay(title: String) -> VBoxContainer:
 	var dim := ColorRect.new()
-	dim.name = "StoryList"
+	dim.name = "Overlay"
 	dim.color = Color(0, 0, 0, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(dim)
@@ -112,7 +120,45 @@ func _open_story() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	panel.add_child(v)
-	v.add_child(UITheme.label("HISTÓRIA", 32, UITheme.ACCENT_2, true))
+	v.add_child(UITheme.label(title, 32, UITheme.ACCENT_2, true))
+	return v
+
+
+func _close_button() -> Button:
+	var close := Button.new()
+	close.text = "Fechar"
+	UITheme.decorate_button(close, "back")
+	close.pressed.connect(func() -> void: _root.get_node("Overlay").queue_free())
+	return close
+
+
+## Desafios de corrida: o que fazer, o que libera e quais já foram feitos.
+func _open_challenges() -> void:
+	var v := _open_overlay("DESAFIOS")
+	v.add_child(UITheme.label("Valem na corrida rápida e na carreira. Vitória e pódio pedem ao menos %d adversários." % Challenges.MIN_RIVALS, 18, UITheme.MUTED))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 12)
+	v.add_child(grid)
+	for id: String in Challenges.LIST:
+		var ch: Dictionary = Challenges.LIST[id]
+		var done: bool = ch.reward in GameState.progress.unlocked
+		var color := Color(0.5, 1.0, 0.6) if done else UITheme.TEXT
+		grid.add_child(UITheme.label(ch.name, 22, color, true))
+		grid.add_child(UITheme.label(ch.desc, 19, UITheme.MUTED))
+		grid.add_child(UITheme.label(("Feito: " if done else "") + reward_name(ch.reward), 19, color))
+	var close := _close_button()
+	close.custom_minimum_size = Vector2(480, 52)
+	v.add_child(close)
+	for side in ["left", "right", "top", "bottom"]: # o foco do controle não sai da janela
+		close.set("focus_neighbor_" + side, close.get_path())
+	close.grab_focus()
+
+
+## Lista dos capítulos já vistos, para rever.
+func _open_story() -> void:
+	var v := _open_overlay("HISTÓRIA")
 	var buttons: Array[Button] = []
 	for id: String in Story.ORDER:
 		if id in GameState.progress.story:
@@ -120,11 +166,7 @@ func _open_story() -> void:
 			b.text = Story.CHAPTERS[id].name
 			b.pressed.connect(GameState.play_story.bind([id], GameState.CAREER_SCENE))
 			buttons.append(b)
-	var close := Button.new()
-	close.text = "Fechar"
-	UITheme.decorate_button(close, "back")
-	close.pressed.connect(dim.queue_free)
-	buttons.append(close)
+	buttons.append(_close_button())
 	for i in buttons.size():
 		var b := buttons[i]
 		b.custom_minimum_size = Vector2(480, 52)
@@ -248,6 +290,8 @@ func _refresh_card(card: Control) -> void:
 static func reward_name(r: String) -> String:
 	var kind := r.get_slice(":", 0)
 	var id := r.get_slice(":", 1)
+	if kind == "color":
+		return "Cor " + KartCatalog.LOCKED_COLORS[id].name
 	var label: String = {"body": "Carroceria", "wheels": "Rodas", "spoiler": "Aerofólio"}.get(kind, kind)
 	var cat: Dictionary = KartCatalog.catalog(kind)
 	return "%s %s" % [label, cat[id].name if cat.has(id) else id]

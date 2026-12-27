@@ -20,6 +20,7 @@ var _track_buttons := {}
 var _preview: TrackPreview
 var _track_info: Label
 var _laps: OptionButton
+var _mirror: OptionButton
 var _cls: OptionButton
 var _ai: OptionButton
 var _go: Button
@@ -186,7 +187,7 @@ func _list_rooms() -> void:
 	for r: Dictionary in rooms:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 12)
-		var track: String = TrackCatalog.get_def(r.track).name if TrackCatalog.TRACKS.has(r.track) else "?"
+		var track: String = TrackCatalog.get_def(r.track).name if TrackCatalog.exists(r.track) else "?"
 		var full: bool = int(r.players) >= Net.MAX_PLAYERS
 		var info := "Sala de %s  ·  %s  ·  %d/%d%s" % [r.host, track, r.players, Net.MAX_PLAYERS, "  ·  correndo" if r.racing else ""]
 		var l := UITheme.label(info, 20, UITheme.MUTED if r.racing or full else UITheme.TEXT)
@@ -308,6 +309,12 @@ func _build_room(root: Control) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	side.add_child(grid)
 
+	_mirror = OptionButton.new()
+	_mirror.add_item("Normal")
+	_mirror.add_item("Espelhado")
+	_mirror.item_selected.connect(func(i: int) -> void:
+		Net.set_settings({"track": TrackCatalog.with_mirror(str(Net.settings.track), i == 1)}))
+	_row(grid, "Traçado", _mirror)
 	_laps = OptionButton.new()
 	for n in [1, 2, 3, 4, 5]:
 		_laps.add_item("%d volta%s" % [n, "s" if n > 1 else ""])
@@ -390,20 +397,21 @@ func _refresh_room() -> void:
 
 	var s := Net.settings
 	var tid := str(s.track)
-	if TrackCatalog.TRACKS.has(tid):
+	if TrackCatalog.exists(tid):
 		if _preview.track_id != tid:
 			_preview.set_track(tid)
 		var def := TrackCatalog.get_def(tid)
 		var theme_label: String = TrackThemes.THEMES[def.theme].label
 		_track_info.text = "%s  ·  %s  ·  %d m" % [def.name, theme_label, int(TrackPreview.track_length(tid))]
-		(_track_buttons[tid] as Button).button_pressed = true
+		(_track_buttons[TrackCatalog.base_id(tid)] as Button).button_pressed = true
+		_mirror.select(1 if TrackCatalog.is_mirrored(tid) else 0)
 	_laps.select(clampi(int(s.laps) - 1, 0, 4))
 	_cls.select(clampi(int(s["class"]), 0, TrackCatalog.CLASSES.size() - 1))
 	var max_ai := Net.MAX_PLAYERS - Net.players.size()
 	for i in _ai.item_count:
 		_ai.set_item_disabled(i, i > max_ai)
 	_ai.select(clampi(int(s.ai), 0, max_ai))
-	for o: OptionButton in [_laps, _cls, _ai]:
+	for o: OptionButton in [_mirror, _laps, _cls, _ai]:
 		o.disabled = not host
 	_track_lists.visible = host
 	_go.visible = host
@@ -416,12 +424,13 @@ func _focus() -> void:
 	if not _room.visible:
 		(_online_host if _online_host else _host_btn).grab_focus()
 	elif Net.is_host():
-		(_track_buttons.get(str(Net.settings.track), _go) as Button).grab_focus()
+		(_track_buttons.get(TrackCatalog.base_id(str(Net.settings.track)), _go) as Button).grab_focus()
 	else:
 		_leave_btn.grab_focus()
 
 
 func _pick_track(tid: String) -> void:
+	tid = TrackCatalog.with_mirror(tid, TrackCatalog.is_mirrored(str(Net.settings.track)))
 	if str(Net.settings.track) != tid:
 		Net.set_settings({"track": tid})
 

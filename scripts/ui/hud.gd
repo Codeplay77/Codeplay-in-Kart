@@ -45,6 +45,9 @@ func _ready() -> void:
 	race.player.item_changed.connect(func(_k: Kart, item: String) -> void: _item_icon.set_item(item))
 	race.player.drift_level_changed.connect(_on_drift_level)
 	race.player.got_hit.connect(func(_k: Kart) -> void: _flash("OPA!", Color(1, 0.4, 0.3)))
+	race.player.blocked.connect(func(_k: Kart) -> void: _flash("DEFENDEU!", Color(0.4, 0.75, 1.0)))
+	race.player_drafted.connect(func() -> void: _flash("VÁCUO!", Color(0.5, 0.9, 1.0), 0.6))
+	race.new_record.connect(func() -> void: _flash("NOVO RECORDE!", Color(0.45, 1.0, 0.5), 1.4))
 	race.player_scored.connect(func(_k: Kart) -> void: _flash("ACERTOU!", Color(0.45, 1.0, 0.5)))
 
 
@@ -165,6 +168,15 @@ func _build() -> void:
 	_root.add_child(_help)
 	_update_help(InputSetup.last_device)
 	InputSetup.device_changed.connect(_update_help)
+
+	if race.ghost: # sozinho na pista: sem posição nem item
+		for c: Control in [pos_box, _standings, item_panel]:
+			c.visible = false
+		_best_lap = race.ghost.best_time
+		if _best_lap < INF:
+			_best.text = "RECORDE %s" % UITheme.format_time(_best_lap)
+		sub = "Contra o relógio · " + sub
+		_track_title.text = "%s\n%s" % [def.name, sub]
 
 	_touch = TouchControls.new()
 	_root.add_child(_touch)
@@ -437,7 +449,10 @@ func _on_finished(results: Array) -> void:
 	for r: Dictionary in results:
 		if r.is_player:
 			player_place = r.place
-	var title := UITheme.label("%dº LUGAR!" % player_place if player_place <= 3 else "RESULTADO", 56, UITheme.ACCENT_2, true, 8)
+	var heading := "%dº LUGAR!" % player_place if player_place <= 3 else "RESULTADO"
+	if race.ghost:
+		heading = "RECORDE  %s" % UITheme.format_time(race.ghost.best_time)
+	var title := UITheme.label(heading, 56, UITheme.ACCENT_2, true, 8)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var grid := GridContainer.new()
@@ -477,6 +492,12 @@ func _on_finished(results: Array) -> void:
 			hb.add_child(nm)
 			hb.add_child(UITheme.label(str(st.points), 22, c2, true))
 			sv.add_child(hb)
+	for id in race.new_challenges:
+		var ch: Dictionary = Challenges.LIST[id]
+		var cl := UITheme.label("DESAFIO “%s”: %s liberado na garagem!" % [ch.name, preload("res://scripts/ui/career_menu.gd").reward_name(ch.reward)],
+			20, Color(0.5, 1.0, 0.6), true, 4)
+		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(cl)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
@@ -527,6 +548,7 @@ func _on_finished(results: Array) -> void:
 class ItemIcon extends Control:
 	var item := ""
 	var _t := 0.0
+	var _items := RaceManager.ITEMS_MID.keys()
 
 	func set_item(i: String) -> void:
 		item = i
@@ -540,8 +562,8 @@ class ItemIcon extends Control:
 	func _draw() -> void:
 		var shown := item
 		if item == "rolling":
-			shown = ["turbo", "orb", "mine"][int(_t * 12.0) % 3]
-		if shown not in ["turbo", "orb", "mine"]:
+			shown = _items[int(_t * 12.0) % _items.size()]
+		if shown not in _items:
 			shown = "item_empty"
 		var edge := minf(size.x, size.y) * 0.84
 		var pulse := 1.0 + sin(_t * 3.0) * 0.035 if item != "" else 1.0

@@ -71,6 +71,11 @@ const WHEELS := {
 		"scene": MODEL_DIR + "wheel_neon.glb", "locked": true,
 		"stats": {"speed": 1, "accel": 0, "handling": 1, "weight": 0, "offroad": -1},
 	},
+	"star": {
+		"name": "Estrela",
+		"scene": MODEL_DIR + "wheel_star.glb", "locked": true,
+		"stats": {"speed": 0, "accel": 1, "handling": 1, "weight": 0, "offroad": 0},
+	},
 }
 
 const SPOILERS := {
@@ -104,6 +109,11 @@ const SPOILERS := {
 		"scene": MODEL_DIR + "spoiler_halo.glb", "locked": true,
 		"stats": {"speed": 0, "accel": 0, "handling": 2, "weight": -1, "offroad": 0},
 	},
+	"rocket": {
+		"name": "Foguetes",
+		"scene": MODEL_DIR + "spoiler_rocket.glb", "locked": true,
+		"stats": {"speed": 1, "accel": 1, "handling": -1, "weight": 1, "offroad": 0},
+	},
 }
 
 const DRIVER_SCENE := MODEL_DIR + "driver.glb"
@@ -114,6 +124,16 @@ const PALETTE: Array[Color] = [
 	Color("#8a2be2"), Color("#ff3fa4"), Color("#f4f4f4"), Color("#9aa0a8"),
 	Color("#3a3f47"), Color("#121316"), Color("#7a4a26"), Color("#d4af37"),
 ]
+
+## Cores que só aparecem na garagem depois de um desafio (Challenges).
+const LOCKED_COLORS := {
+	"champanhe": {"name": "Champanhe", "color": Color("#f2d9a0")},
+	"menta": {"name": "Menta", "color": Color("#9df5c9")},
+	"petroleo": {"name": "Petróleo", "color": Color("#0d5f6e")},
+	"coral": {"name": "Coral", "color": Color("#ff7f6b")},
+	"lavanda": {"name": "Lavanda", "color": Color("#c3a6ff")},
+	"vinho": {"name": "Vinho", "color": Color("#7a0f30")},
+}
 
 const COLOR_SLOTS := {
 	"color_primary": "Pintura principal",

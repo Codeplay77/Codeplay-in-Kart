@@ -2760,6 +2760,50 @@ def build_spoiler_halo():
     return finish("spoiler_halo", g.objs)
 
 
+def build_wheel_star():
+    """Show wheel: five broad star points on a dark dish, chrome lip, accent hub."""
+    half = [(0.000, 0.2800), (0.060, 0.2795), (0.090, 0.2775), (0.108, 0.2725), (0.118, 0.2650),
+            (0.1225, 0.2540), (0.1215, 0.2400), (0.115, 0.2260), (0.106, 0.2160)]
+    with Group() as g:
+        tire("tire", half, segs=64)
+        lathe("barrel", [(-0.102, 0.202), (0.102, 0.202), (0.102, 0.216), (-0.102, 0.216)], 64, mat="rim", closed=True)
+        wheel_ring("lip_out", 0.104, 0.208, 0.0085, "chrome")
+        cyl("backplate", 0.200, 0.010, (0.045, 0, 0), (1, 0, 0), mat="metal_dark", segs=56)
+
+        def point(mtx, k):
+            keys = [dict(pos=0.030, c1=0.078, c2=0, w=0.050, h=0.020, e=1.4),
+                    dict(pos=0.090, c1=0.086, c2=0, w=0.040, h=0.016, e=1.4),
+                    dict(pos=0.150, c1=0.092, c2=0, w=0.022, h=0.012, e=1.4),
+                    dict(pos=0.203, c1=0.096, c2=0, w=0.006, h=0.008, e=1.4)]
+            spoke_loft("star_point", keys, mtx, n=12)
+        radial_copies(5, point)
+        radial_copies(5, lambda m, k: sphere("stud", 0.013, m @ V((0.056, 0, 0.165)), mat="chrome", segs=12, rings=8),
+                      phase=pi / 5)
+        cyl("hub", 0.046, 0.05, (0.085, 0, 0), (1, 0, 0), mat="paint_accent", segs=40, bevel=0.008)
+        cyl("cap", 0.022, 0.012, (0.114, 0, 0), (1, 0, 0), mat="chrome", segs=24, bevel=0.003)
+    return finish("wheel_star", g.objs)
+
+
+def build_spoiler_rocket():
+    """Two toy rockets side by side on a low bridge, nozzles glowing backwards."""
+    with Group() as g:
+        rbox("mount", (0.24, 0.07, 0.02), (0, 0, 0.01), mat="metal_dark", bevel=0.005)
+        rbox("pylon", (0.07, 0.06, 0.15), (0, -0.02, 0.085), mat="carbon", bevel=0.012)
+        rbox("bridge", (0.46, 0.09, 0.022), (0, -0.03, 0.165), mat="paint_secondary", bevel=0.008)
+        for s in (-1, 1):
+            x, z = s * 0.25, 0.20
+            cyl("tube", 0.072, 0.34, (x, -0.05, z), (0, 1, 0), mat="paint_primary", segs=32, bevel=0.006)
+            cyl("band", 0.0745, 0.035, (x, 0.06, z), (0, 1, 0), mat="paint_accent", segs=32, bevel=0.003)
+            sphere("nose", 0.071, (x, 0.12, z), scale=(1.0, 1.9, 1.0), mat="paint_accent", segs=28, rings=14)
+            cyl("nozzle", 0.055, 0.06, (x, -0.245, z), (0, -1, 0), mat="chrome", segs=28, r2=0.068)
+            cyl("glow", 0.052, 0.008, (x, -0.274, z), (0, -1, 0), mat="emissive_tail", segs=24)
+            for a in (0.0, 90.0, 180.0):
+                d = V((cos(radians(a)), 0, sin(radians(a))))
+                slab("fin", [(0.0, -0.05), (0.075, -0.085), (0.075, -0.045), (0.0, 0.10)], 0.010,
+                     V((x, -0.12, z)) + d * 0.066, d, (0, 1, 0), mat="paint_secondary")
+    return finish("spoiler_rocket", g.objs)
+
+
 PARTS = {
     "wheel_classic": build_wheel_classic,
     "wheel_offroad": build_wheel_offroad,
@@ -2778,6 +2822,8 @@ PARTS = {
     "body_titan": build_body_titan,
     "spoiler_duck": build_spoiler_duck,
     "spoiler_halo": build_spoiler_halo,
+    "wheel_star": build_wheel_star,
+    "spoiler_rocket": build_spoiler_rocket,
 }
 
 

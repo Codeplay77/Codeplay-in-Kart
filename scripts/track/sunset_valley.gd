@@ -35,6 +35,6 @@ func _layout_features() -> void:
 	add_boost_pad(length * 0.07, 0.4)
 	add_boost_pad(length * 0.36, -0.35)
 	add_boost_pad(length * 0.6, 0.0)
-	var crest := curve.get_closest_offset(Vector3(112, 6.0, 192))
+	var crest := curve.get_closest_offset(Vector3(-112 if mirrored else 112, 6.0, 192))
 	add_ramp(crest - 20.0, 0.38)
 	add_boost_pad(crest - 29.0, 0.38)

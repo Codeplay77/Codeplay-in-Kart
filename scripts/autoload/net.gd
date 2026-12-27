@@ -212,6 +212,7 @@ func start_race() -> void:
 	for id: int in ids:
 		grid.append({"peer": id, "name": players[id].name, "config": players[id].config})
 	_loaded = {}
+	settings.seed = rng.randi() # manchas da pista iguais para todos
 	_send_big(&"_begin_race", [grid, settings], true)
 	get_tree().create_timer(LOAD_TIMEOUT).timeout.connect(func() -> void:
 		if _in_race and not go_received and is_host():
@@ -303,7 +304,7 @@ func _begin_race(grid: Array, s: Dictionary) -> void:
 	_advertise()
 	GameState.leave_career()
 	var rs := GameState.race_settings
-	rs.track = str(s.track) if TrackCatalog.TRACKS.has(s.track) else "sunset_valley"
+	rs.track = str(s.track) if TrackCatalog.exists(str(s.track)) else "sunset_valley"
 	rs.laps = clampi(int(s.laps), 1, 5)
 	rs.class = clampi(int(s["class"]), 0, TrackCatalog.CLASSES.size() - 1)
 	GameState.goto_scene(GameState.RACE_SCENE)

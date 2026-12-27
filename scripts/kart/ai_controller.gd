@@ -119,7 +119,9 @@ func _should_use_item(kart: Kart) -> bool:
 			return kart.grounded and kart.drift_dir == 0
 		"orb":
 			return race.has_method("kart_ahead") and race.kart_ahead(kart, 45.0) != null or rng.randf() < 0.15
-		"mine":
+		"shock":
+			return race.has_method("kart_ahead") and (race.kart_ahead(kart, 10.0) != null or race.kart_behind(kart, 10.0) != null)
+		"mine", "slick", "shield":
 			return race.has_method("kart_behind") and race.kart_behind(kart, 25.0) != null or rng.randf() < 0.2
 	return true
 

@@ -26,13 +26,17 @@ static func spawn(parent: Node, from: Kart) -> MineItem:
 	var m := MineItem.new()
 	m.owner_kart = from
 	parent.add_child(m)
-	var back := -from.get_forward()
-	var p := from.global_position + back * 2.0
+	m.global_position = ground_behind(from, 2.0)
+	return m
+
+
+## Ponto do chão `dist` metros atrás do kart.
+static func ground_behind(from: Kart, dist: float) -> Vector3:
+	var p := from.global_position - from.get_forward() * dist
 	var space := from.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p + Vector3.DOWN * 6.0, Kart.LAYER_TRACK)
 	var hit := space.intersect_ray(q)
-	m.global_position = (hit.position as Vector3) if hit else p
-	return m
+	return (hit.position as Vector3) if hit else p
 
 
 func _ready() -> void:

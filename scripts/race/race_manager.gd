@@ -5,13 +5,21 @@ signal countdown_tick(value: int) # 3, 2, 1, 0 (= VAI!)
 signal lap_started(kart: Kart, lap: int)
 signal race_finished(results: Array)
 signal player_finished(kart: Kart)
+signal player_drafted # o vácuo deu impulso ao jogador
+signal new_record # o jogador fez a melhor volta no contra o relógio
 signal player_scored(victim: Kart) # item do jogador acertou outro kart
 
 const AI_NAMES := ["Nina Turbo", "Rex Pistão", "Duda Faísca", "Caio Drift", "Lia Nitro",
 	"Beto Escapamento", "Mel Curva", "Tito Vácuo", "Zoe Ignição", "Gus Rampa"]
-const ITEMS_FRONT := {"mine": 5, "orb": 3, "turbo": 2}
-const ITEMS_MID := {"mine": 3, "orb": 4, "turbo": 3}
-const ITEMS_BACK := {"mine": 1, "orb": 3, "turbo": 6}
+# Chance (%) de cada item: a mina segue a mais comum na frente, a orbe no meio e o turbo atrás.
+const ITEMS_FRONT := {"mine": 35, "slick": 20, "shield": 20, "orb": 10, "turbo": 10, "shock": 5}
+const ITEMS_MID := {"mine": 15, "slick": 10, "shield": 10, "orb": 30, "turbo": 15, "shock": 20}
+const ITEMS_BACK := {"mine": 5, "slick": 5, "shield": 10, "orb": 20, "turbo": 40, "shock": 20}
+const SHOCK_RADIUS := 11.0
+# Vácuo: andar colado atrás de outro kart por DRAFT_TIME dá um impulso curto.
+const DRAFT_GAP := Vector2(2.0, 10.0) # metros atrás do outro
+const DRAFT_WIDTH := 1.4
+const DRAFT_TIME := 1.2
 
 var track: Track
 var track_id := ""
@@ -38,6 +46,11 @@ var _send_t := 0.0
 var _net_items := {}
 var _item_seq := 0
 var _humans_done_at := -1.0
+var ghost: Ghost # só no contra o relógio
+## O que o jogador fez até cruzar a chegada, para os desafios (Challenges.done).
+var stats := {"rivals": 0, "place": 0, "items": 0, "hits": 0, "slips": 0, "purple": 0, "scored": 0, "drafts": 0,
+	"mirrored": false, "beat_ghost": false}
+var new_challenges: Array[String] = []
 
 
 func _ready() -> void:
@@ -45,7 +58,10 @@ func _ready() -> void:
 	_rng.randomize()
 	laps = GameState.current_laps()
 	track_id = GameState.current_track_id()
+	online = Net.is_online() and not Net.slots.is_empty()
+	var time_trial := not online and GameState.is_time_trial()
 	track = TrackCatalog.instantiate(track_id)
+	track.with_items = not time_trial
 	add_child(track)
 
 	var ai_count := clampi(GameState.current_ai_count(), 0, 7)
@@ -55,7 +71,8 @@ func _ready() -> void:
 	var names := AI_NAMES.duplicate()
 	names.erase(GameState.player_name())
 	names.shuffle()
-	online = Net.is_online() and not Net.slots.is_empty()
+	if not time_trial: # contra o relógio, a pista é sempre igual
+		track.add_puddles(int(Net.settings.get("seed", 0)) if online else _rng.randi())
 	var total := Net.slots.size() if online else ai_count + 1
 	for i in total:
 		var k := Kart.new()
@@ -110,6 +127,11 @@ func _ready() -> void:
 		Net.leave()
 		GameState.goto_scene(Net.LOBBY_SCENE)
 		return
+	if time_trial:
+		ghost = Ghost.new(player.config, track_id, cls.id)
+		add_child(ghost)
+	stats.rivals = karts.size() - 1
+	stats.mirrored = track.mirrored
 	for k in karts:
 		var engine := EngineAudio.new()
 		engine.kart = k
@@ -123,10 +145,21 @@ func _ready() -> void:
 		Sfx.play("boost", 1.0, -4.0)
 		InputSetup.rumble(0.5, 0.0, 0.3))
 	player.drift_level_changed.connect(func(_k: Kart, lvl: int) -> void:
+		if lvl == 3:
+			stats.purple += 1
 		if lvl > 0:
 			Sfx.play("drift_level", 1.0 + lvl * 0.12, -6.0)
 			InputSetup.rumble(0.25 + lvl * 0.1, 0.0, 0.1))
-	player.item_used.connect(func(_k: Kart, _i: String) -> void: Sfx.play("shoot", 1.0, -4.0))
+	player.blocked.connect(func(_k: Kart) -> void:
+		Sfx.play("bump", 1.5)
+		InputSetup.rumble(0.4, 0.4, 0.2))
+	player.slipped.connect(func(_k: Kart) -> void:
+		stats.slips += 1
+		Sfx.play("screech", randf_range(0.95, 1.1), -4.0)
+		InputSetup.rumble(0.4, 0.2, 0.4))
+	player.item_used.connect(func(_k: Kart, _i: String) -> void:
+		stats.items += 1
+		Sfx.play("shoot", 1.0, -4.0))
 	lap_started.connect(func(k: Kart, lap: int) -> void:
 		if k == player and lap > 1:
 			Sfx.play("final_lap" if lap == laps else "lap", 1.0, -3.0 if lap == laps else 0.0))
@@ -200,13 +233,19 @@ func _physics_process(delta: float) -> void:
 	race_time += delta
 	for k in karts:
 		_update_progress(k)
+	if ghost and not player.finished:
+		ghost.tick(player.visual, race_time - _sum(player.lap_times))
 	_resolve_kart_contacts()
+	_update_drafts(delta)
 	_check_stuck(delta)
 	_update_places()
 	_check_player_extras(delta)
 	if online:
 		if Net.is_host() and not finished_all:
 			_check_online_finish()
+		elif Net.is_online() and player.finished and not finished_all and karts.any(func(k: Kart) -> bool:
+				return k.get_meta("peer", 0) == 1 and _is_silent(k)):
+			Net._on_server_gone() # sem o anfitrião, o resultado nunca chegaria
 	elif _player_finished_at > 0.0 and not finished_all:
 		var all_done := karts.all(func(k: Kart) -> bool: return k.finished)
 		if all_done or race_time - _player_finished_at > 25.0:
@@ -242,12 +281,19 @@ func _update_progress(k: Kart) -> void:
 	if reached > k.lap and not k.finished:
 		if reached >= 1:
 			k.lap_times.append(race_time - _sum(k.lap_times))
+			if k == player and ghost:
+				if ghost.lap_done(k.lap_times[-1]):
+					stats.beat_ghost = ghost.had_record
+					new_record.emit()
 		k.lap = reached
 		if reached >= laps:
 			k.finished = true
 			k.finish_time = race_time
 			if k == player:
 				_player_finished_at = race_time
+				stats.place = karts.filter(func(o: Kart) -> bool: return o.finished).size()
+				if not online:
+					new_challenges = GameState.complete_challenges(Challenges.done(stats))
 				Sfx.play("cheer", 1.0, -8.0)
 				player.set_item("") # no piloto automático, não atira em quem ainda corre
 				player.controller = AIController.new(track, self, 0.95, 7)
@@ -293,6 +339,24 @@ func _resolve_kart_contacts() -> void:
 				Sfx.play("bump", randf_range(0.9, 1.1), -4.0)
 				camera.shake(0.25)
 				InputSetup.rumble(0.35, 0.35, 0.12)
+
+
+func _update_drafts(delta: float) -> void:
+	for k in karts:
+		if k.remote:
+			continue
+		var right := k.get_forward().cross(k.ground_normal)
+		var tucked := k.forward_speed > 15.0 and not k.is_boosting() and karts.any(func(o: Kart) -> bool:
+			var gap := o.race_distance - k.race_distance
+			return gap > DRAFT_GAP.x and gap < DRAFT_GAP.y \
+				and absf((o.global_position - k.global_position).dot(right)) < DRAFT_WIDTH)
+		k.draft = k.draft + delta if tucked else maxf(0.0, k.draft - delta * 2.0)
+		if k.draft >= DRAFT_TIME:
+			k.draft = 0.0
+			k.apply_boost(0.8, 0.4)
+			if k == player:
+				stats.drafts += 1
+				player_drafted.emit()
 
 
 var _stuck_time := 0.0
@@ -371,7 +435,8 @@ func _finish_race() -> void:
 	if online:
 		Net.send_results(results) # chega aqui também, em net_results
 		return
-	GameState.last_results = results
+	if ghost == null: # correr sozinho não conta como resultado de corrida
+		GameState.last_results = results
 	if GameState.is_career():
 		GameState.record_race(results)
 		for r: Dictionary in results:
@@ -414,16 +479,35 @@ func _on_item_used(k: Kart, item: String) -> void:
 		"mine":
 			var m := MineItem.spawn(self, k)
 			_share_item(k, item, m, Vector3.ZERO)
+		"slick":
+			_share_item(k, item, Puddle.spawn(self, k, track.theme.puddle), Vector3.ZERO)
+		"shield":
+			k.shield_time = Kart.SHIELD_TIME
+		"shock":
+			_shockwave(k)
+			if online:
+				Net.send_item_spawn(k.race_index, item, "", k.global_position, Vector3.ZERO)
+
+
+## Roda todos os karts em volta de `from`. Multijogador: cada máquina decide só os próprios karts.
+func _shockwave(from: Kart) -> void:
+	var center := from.global_position
+	Effects.shock_ring(self, Transform3D(from._heading_basis(from.ground_normal), center), SHOCK_RADIUS)
+	for k in karts:
+		if k != from and not k.remote and k.global_position.distance_to(center) < SHOCK_RADIUS:
+			k.hit(from)
 
 
 func _on_kart_hit(k: Kart) -> void:
 	if online and not k.remote:
 		Net.send_kart_hit(k.race_index, k.last_hit_by.race_index if is_instance_valid(k.last_hit_by) else -1)
 	if k == player:
+		stats.hits += 1
 		camera.shake(0.8)
 		Sfx.play("hit")
 		InputSetup.rumble(0.6, 1.0, 0.45)
 	elif k.last_hit_by == player:
+		stats.scored += 1
 		player_scored.emit(k)
 		Sfx.play("hit", 1.35, -6.0)
 		InputSetup.rumble(0.25, 0.4, 0.15)
@@ -537,6 +621,11 @@ func net_item_spawn(sender: int, slot: int, item: String, id: String, pos: Vecto
 			node = o
 		"mine":
 			node = MineItem.spawn(self, k)
+		"slick":
+			node = Puddle.spawn(self, k, track.theme.puddle)
+		"shock":
+			_shockwave(k)
+			return
 		_:
 			return
 	node.global_position = pos
@@ -561,6 +650,7 @@ func net_item_gone(id: String, pos: Vector3) -> void:
 func net_kart_hit(sender: int, victim: int, by: int) -> void:
 	var k := _kart_at(victim)
 	if k and k.remote and _sent_by_owner(k, sender):
+		k.shield_time = 0.0
 		k.spin_time = 0.0 # o estado pela rede pode ter chegado antes do aviso
 		k.hit(_kart_at(by))
 
@@ -573,14 +663,19 @@ func net_peer_left(id: int) -> void:
 			k.queue_free()
 
 
+func _is_silent(k: Kart) -> bool:
+	return k.remote and (k.controller as NetPuppet).is_silent()
+
+
 ## Só o anfitrião: termina quando todos cruzaram, ou 25 s depois do último jogador humano.
+## Não espera quem sumiu sem avisar.
 func _check_online_finish() -> void:
 	var humans := karts.filter(func(k: Kart) -> bool: return k.get_meta("peer", 0) != 0)
-	if not humans.all(func(k: Kart) -> bool: return k.finished):
+	if not humans.all(func(k: Kart) -> bool: return k.finished or _is_silent(k)):
 		return
 	if _humans_done_at < 0.0:
 		_humans_done_at = race_time
-	if karts.all(func(k: Kart) -> bool: return k.finished) or race_time - _humans_done_at > 25.0:
+	if karts.all(func(k: Kart) -> bool: return k.finished or _is_silent(k)) or race_time - _humans_done_at > 25.0:
 		_finish_race()
 
 

@@ -1,7 +1,7 @@
 # História do modo carreira
 
 Drama esportivo simples, sem fantasia: uma temporada de campeonato, do convite inesperado à final.
-Os itens da corrida (turbo, orbe, mina) não têm explicação na história, como em qualquer kart arcade.
+Os itens da corrida (turbo, orbe, mina, escudo, mancha, onda de choque) não têm explicação na história, como em qualquer kart arcade.
 
 ## O Circuito Codeplay
 

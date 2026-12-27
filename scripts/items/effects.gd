@@ -52,6 +52,50 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount := 48, impact
 	dust_puff(parent, pos - Vector3.UP * 0.3, Color(0.22, 0.2, 0.2), 10, 1.6)
 
 
+## Onda que se expande pelo chão até `radius`, com uma cortina de energia na frente (item Onda de
+## choque e, em azul e pequena, o escudo quebrando).
+static func shock_ring(parent: Node, xf: Transform3D, radius: float, color := Color(0.55, 0.12, 1.0)) -> void:
+	var pivot := Node3D.new()
+	parent.add_child(pivot)
+	pivot.global_transform = xf
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(radius, radius) * 2.0
+	var cm := CylinderMesh.new()
+	cm.top_radius = 1.0
+	cm.bottom_radius = 1.0
+	cm.height = 1.0
+	cm.radial_segments = 40
+	cm.rings = 1
+	cm.cap_top = false
+	cm.cap_bottom = false
+	var mats: Array[ShaderMaterial] = []
+	var parts: Array[MeshInstance3D] = []
+	for mesh: PrimitiveMesh in [pm, cm]:
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://scripts/fx/shock_wave.gdshader")
+		mat.set_shader_parameter("wall", mesh == cm)
+		mat.set_shader_parameter("color", color)
+		mesh.material = mat
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(mi)
+		mats.append(mat)
+		parts.append(mi)
+	var step := func(v: float) -> void:
+		for mat in mats:
+			mat.set_shader_parameter("progress", v)
+		var r := maxf(v * radius, 0.1)
+		var h := 1.5 * (1.0 - v * 0.6)
+		parts[1].scale = Vector3(r, h, r)
+		parts[1].position.y = h * 0.5
+	step.call(0.0)
+	var tw := pivot.create_tween()
+	tw.tween_method(step, 0.0, 1.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(pivot.queue_free)
+	_flash(parent, xf.origin + xf.basis.y, color)
+
+
 ## Clarão curto de luz (a explosão ilumina a pista em volta).
 static func _flash(parent: Node, pos: Vector3, color: Color) -> void:
 	var light := OmniLight3D.new()

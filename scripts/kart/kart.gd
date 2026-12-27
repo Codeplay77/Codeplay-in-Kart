@@ -10,6 +10,8 @@ signal item_used(kart: Kart, item: String)
 signal drift_level_changed(kart: Kart, level: int)
 signal boosted(kart: Kart)
 signal got_hit(kart: Kart)
+signal blocked(kart: Kart) # o escudo absorveu um acerto
+signal slipped(kart: Kart)
 signal wall_hit(kart: Kart, impact: float)
 
 const RADIUS := 0.5
@@ -20,6 +22,9 @@ const LAYER_ITEMS := 4
 const GRAVITY_AIR := 32.0
 const GRAVITY_STICK := 26.0
 const MAX_LAUNCH := 9.0
+const SHIELD_TIME := 8.0
+const SLIP_TIME := 0.7
+const SLIP_RATE := 0.6 # rad/s: desvia ~25° se o jogador não corrigir
 const DRIFT_MIN_SPEED := 9.0
 const DRIFT_LEVELS := [0.85, 1.8, 2.9] # segundos de drift para cada nível
 const DRIFT_COLORS := [Color(0.9, 0.9, 1.0), Color(0.25, 0.65, 3.0), Color(3.0, 1.2, 0.1), Color(2.0, 0.3, 3.0)]
@@ -59,6 +64,10 @@ var drift_level := 0
 var boost_time := 0.0
 var boost_power := 0.0
 var spin_time := 0.0
+var shield_time := 0.0
+var slip_time := 0.0
+var slip_dir := 0
+var draft := 0.0 # segundos no vácuo de outro kart (RaceManager)
 var item := ""
 var visual: KartVisual
 
@@ -88,6 +97,8 @@ var _fx_flames: Array[Node3D] = []
 var _fx_flame_light: OmniLight3D
 var _flame := 0.0 # 0..1, acompanha o turbo com subida/descida suave
 var _contact_shadow: Decal
+var _shield: MeshInstance3D
+var _shield_left := 0.0 # shield_time do quadro anterior
 var _air_peak := 0.0
 var _was_grounded_fx := true
 
@@ -116,6 +127,11 @@ func _init() -> void:
 	visual = KartVisual.new()
 	visual.name = "Visual"
 	add_child(visual)
+	_shield = MeshInstance3D.new()
+	_shield.mesh = _shield_sphere()
+	_shield.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_shield.visible = false
+	add_child(_shield)
 
 
 func setup(cfg: Dictionary, name_: String) -> void:
@@ -150,6 +166,7 @@ func respawn(xform: Transform3D) -> void:
 	drift_charge = 0.0
 	drift_level = 0
 	spin_time = 0.0
+	slip_time = 0.0
 	boost_time = 0.0
 
 
@@ -170,11 +187,25 @@ func apply_boost(duration: float, power: float) -> void:
 func hit(by: Kart = null) -> void:
 	if spin_time > 0.0:
 		return
+	if shield_time > 0.0:
+		shield_time = 0.0
+		blocked.emit(self)
+		return
 	last_hit_by = by
 	spin_time = 1.3
 	_cancel_drift(false)
 	boost_time = 0.0
 	got_hit.emit(self)
+
+
+## Passou numa mancha: o kart desvia sozinho para um lado sorteado e o volante perde força.
+func slip() -> void:
+	if spin_time > 0.0 or slip_time > 0.0 or shield_time > 0.0 or absf(forward_speed) < DRIFT_MIN_SPEED:
+		return
+	_cancel_drift(false)
+	slip_time = SLIP_TIME
+	slip_dir = 1 if randf() < 0.5 else -1
+	slipped.emit(self)
 
 
 func bump(dv: Vector3) -> void:
@@ -211,6 +242,8 @@ func _physics_process(delta: float) -> void:
 		set_item("")
 		item_used.emit(self, used)
 	in_item = false
+	shield_time = maxf(0.0, shield_time - delta)
+	_update_shield(delta)
 	_update_visual(delta)
 
 
@@ -275,8 +308,12 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		throttle = 0.0
 		brake = 0.0
 		steer = 0.0
+	if slip_time > 0.0:
+		slip_time -= dt
+		steer *= 0.35
+		yaw -= slip_dir * SLIP_RATE * dt
 
-	if drift_dir == 0 and in_drift and grounded and spin_time <= 0.0 and spd > DRIFT_MIN_SPEED and absf(steer) > 0.3:
+	if drift_dir == 0 and in_drift and grounded and spin_time <= 0.0 and slip_time <= 0.0 and spd > DRIFT_MIN_SPEED and absf(steer) > 0.3:
 		drift_dir = 1 if steer > 0.0 else -1
 		lat -= drift_dir * minf(spd * 0.12, 3.5)
 		drift_charge = 0.0
@@ -391,7 +428,8 @@ func _heading_basis(up: Vector3) -> Basis:
 func _update_visual(delta: float) -> void:
 	var target := _heading_basis(ground_normal)
 	_visual_basis = _visual_basis.slerp(target, 1.0 - exp(-14.0 * delta)).orthonormalized()
-	_drift_visual = lerpf(_drift_visual, drift_dir * 0.42, 1.0 - exp(-8.0 * delta))
+	var slide_dir := slip_dir if slip_time > 0.0 else drift_dir
+	_drift_visual = lerpf(_drift_visual, slide_dir * 0.42, 1.0 - exp(-8.0 * delta))
 	if spin_time > 0.0:
 		_spin_visual += delta * TAU * 2.2
 	else:
@@ -410,6 +448,16 @@ func _update_visual(delta: float) -> void:
 		steer_vis = clampf(drift_dir * 0.6 + in_steer * 0.4, -1.0, 1.0)
 	visual.animate(delta, forward_speed, steer_vis)
 	_update_fx(delta)
+
+
+func _update_shield(delta: float) -> void:
+	if _shield_left > 0.3 and shield_time <= 0.0: # não acabou: quebrou defendendo um golpe
+		Effects.shock_ring(get_parent(), Transform3D(_visual_basis, global_position - ground_normal * RADIUS * 0.8), 3.5, Color(0.1, 0.45, 1.0))
+	if _shield_left <= 0.0:
+		_shield.scale = Vector3.ONE * 0.3
+	_shield_left = shield_time
+	_shield.visible = shield_time > 1.5 or fmod(shield_time, 0.3) > 0.15 # pisca antes de acabar
+	_shield.scale = _shield.scale.lerp(Vector3.ONE, 1.0 - exp(-12.0 * delta)) # infla ao ligar
 
 
 func _setup_fx() -> void:
@@ -499,6 +547,20 @@ func _streak(p: GPUParticles3D) -> void:
 	m.shader = load("res://scripts/fx/spark_streak.gdshader")
 	m.set_shader_parameter("dot_tex", _soft_dot_texture())
 	quad.material = m
+
+
+static var _shield_mesh: SphereMesh
+static func _shield_sphere() -> SphereMesh:
+	if _shield_mesh == null:
+		_shield_mesh = SphereMesh.new()
+		_shield_mesh.radius = 1.45
+		_shield_mesh.height = 2.5
+		_shield_mesh.radial_segments = 32
+		_shield_mesh.rings = 16
+		var m := ShaderMaterial.new()
+		m.shader = load("res://scripts/fx/shield.gdshader")
+		_shield_mesh.material = m
+	return _shield_mesh
 
 
 static var _flame_mesh: CylinderMesh

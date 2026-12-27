@@ -5,6 +5,7 @@ var _main_box: VBoxContainer
 var _setup_panel: PanelContainer
 var _preview: TrackPreview
 var _track_info: Label
+var _mirror: OptionButton
 var _track_buttons := {}
 var _titles: Array[Control] = []
 
@@ -133,7 +134,7 @@ func _build_setup(root: Control) -> void:
 	right.add_theme_constant_override("separation", 10)
 	cols.add_child(right)
 	_preview = TrackPreview.new()
-	_preview.custom_minimum_size = Vector2(560, 300)
+	_preview.custom_minimum_size = Vector2(560, 230)
 	right.add_child(_preview)
 	_track_info = UITheme.label("", 20, UITheme.MUTED)
 	right.add_child(_track_info)
@@ -142,6 +143,19 @@ func _build_setup(root: Control) -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 8)
 	right.add_child(grid)
+
+	var mode := OptionButton.new()
+	mode.add_item("Corrida")
+	mode.add_item("Contra o relógio")
+	mode.select(1 if GameState.race_settings.time_trial else 0)
+	_row(grid, "Modo", mode)
+
+	_mirror = OptionButton.new()
+	_mirror.add_item("Normal")
+	_mirror.add_item("Espelhado")
+	_mirror.select(1 if TrackCatalog.is_mirrored(GameState.race_settings.track) else 0)
+	_mirror.item_selected.connect(func(_i: int) -> void: _select_track(TrackCatalog.base_id(GameState.race_settings.track)))
+	_row(grid, "Traçado", _mirror)
 
 	var laps := OptionButton.new()
 	for n in [1, 2, 3, 4, 5]:
@@ -156,12 +170,19 @@ func _build_setup(root: Control) -> void:
 	ai.select(clampi(int(GameState.race_settings.ai_count), 0, 7))
 	ai.item_selected.connect(func(i: int) -> void: GameState.race_settings.ai_count = i)
 	_row(grid, "Adversários", ai)
+	ai.disabled = GameState.race_settings.time_trial
+	mode.item_selected.connect(func(i: int) -> void:
+		GameState.race_settings.time_trial = i == 1
+		ai.disabled = i == 1
+		_update_info())
 
 	var cls := OptionButton.new()
 	for c: Dictionary in TrackCatalog.CLASSES:
 		cls.add_item(c.name)
 	cls.select(clampi(int(GameState.race_settings.class), 0, 2))
-	cls.item_selected.connect(func(i: int) -> void: GameState.race_settings.class = i)
+	cls.item_selected.connect(func(i: int) -> void:
+		GameState.race_settings.class = i
+		_update_info())
 	_row(grid, "Classe", cls)
 
 	var h := HBoxContainer.new()
@@ -188,12 +209,20 @@ func _row(grid: GridContainer, text: String, ctrl: Control) -> void:
 
 
 func _select_track(tid: String) -> void:
-	GameState.race_settings.track = tid
-	_preview.set_track(tid)
+	(_track_buttons[tid] as Button).button_pressed = true
+	GameState.race_settings.track = TrackCatalog.with_mirror(tid, _mirror.selected == 1)
+	_preview.set_track(GameState.race_settings.track)
+	_update_info()
+
+
+func _update_info() -> void:
+	var tid: String = GameState.race_settings.track
 	var def := TrackCatalog.get_def(tid)
 	var theme_label: String = TrackThemes.THEMES[def.theme].label
 	_track_info.text = "%s  ·  %s  ·  %d m" % [def.name, theme_label, int(TrackPreview.track_length(tid))]
-	(_track_buttons[tid] as Button).button_pressed = true
+	if GameState.race_settings.time_trial:
+		var best := Ghost.load_best(Ghost.path_for(tid, GameState.current_class().id))
+		_track_info.text += "\nRecorde: %s" % (UITheme.format_time(best.time) if best.has("time") else "ainda não há")
 
 
 func _open_setup() -> void:
@@ -201,7 +230,7 @@ func _open_setup() -> void:
 	_setup_panel.visible = true
 	for t in _titles:
 		t.visible = false
-	var tid: String = GameState.race_settings.track
+	var tid := TrackCatalog.base_id(GameState.race_settings.track)
 	_select_track(tid)
 	(_track_buttons[tid] as Button).grab_focus()
 

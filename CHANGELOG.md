@@ -3,6 +3,30 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
+## [1.3.1] - 2026-12-26
+
+### Corrigido
+
+- **Multijogador:** quem já cruzou a chegada não fica mais preso quando outro jogador some da partida sem avisar (app fechado à força, celular em segundo plano ou queda de rede). Depois de 8 s sem notícias dele, a corrida deixa de esperá-lo; se quem sumiu foi o anfitrião, o jogo volta ao lobby.
+
+## [1.3.0] - 2026-12-16
+
+### Adicionado
+
+- **Contra o relógio com fantasma** (**Corrida rápida → Modo**): sozinho na pista, sem itens nem manchas, contra o fantasma da sua melhor volta. O recorde é guardado no aparelho, um por pista, traçado e classe.
+- **Pistas espelhadas** (**Corrida rápida → Traçado**, e também nas salas do multijogador): as 16 pistas com esquerda e direita trocadas.
+- **Desafios** (**Carreira → Desafios**): oito metas de corrida, como vencer sem usar itens. Valem offline e liberam seis cores e duas peças novas, as rodas **Estrela** e o aerofólio **Foguetes**.
+- **Vácuo:** andar colado atrás de outro kart por pouco mais de 1 s dá um impulso curto. Vale para a IA também.
+- **Três itens novos**, o dobro de antes:
+  - **Escudo:** por 8 s, absorve um acerto e ignora as manchas da pista.
+  - **Mancha:** solta atrás do kart uma mancha escorregadia, que some em 30 s.
+  - **Onda de choque:** faz rodar todos os karts a até 11 m.
+- **Manchas na pista:** 6 por corrida, em lugares sorteados antes da largada, sempre longe do grid, das caixas, das placas de turbo e das rampas. São de gelo na neve, de água na praia, no outono, na charneca e no oásis, e de óleo nas outras pistas. Quem passa por cima derrapa para um lado aleatório. No multijogador, são as mesmas para todos.
+
+### Alterado
+
+- **Sorteio de itens mais variado:** a mina continua a mais comum para quem está na frente (de 50% para 35%), a orbe para quem está no meio (de 40% para 30%) e o turbo para quem está atrás (de 60% para 40%).
+
 ## [1.2.1] - 2026-12-14
 
 ### Alterado

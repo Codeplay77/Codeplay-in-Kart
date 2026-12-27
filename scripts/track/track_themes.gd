@@ -19,6 +19,7 @@ const BASE := {
 	"hill_base": 14.0, "hill_var": 22.0, "noise_amp": 3.5,
 	"liquid": "", "liquid_level": -2.5,
 	"dust_color": Color(0.55, 0.45, 0.32), # poeira levantada pelas rodas fora do asfalto
+	"puddle": "oil", # manchas na pista: oil, water ou ice (ver Puddle)
 	"lamps": false, "kart_lights": false,
 	"start_props": true,
 	"scatter": [],
@@ -63,6 +64,7 @@ const THEMES := {
 	"beach": {
 		"horizon": false, # o mar já é o horizonte
 		"label": "Praia",
+		"puddle": "water",
 		"dust_color": Color(0.9, 0.82, 0.66),
 		"sky": "qwantani_noon_puresky", "sun_color": Color(1.0, 0.97, 0.9), "sun_energy": 1.9,
 		"sun_pitch": -52.0, "sun_yaw": -60.0,
@@ -83,6 +85,7 @@ const THEMES := {
 	"autumn": {
 		"fog_height_density": 0.03,
 		"label": "Outono",
+		"puddle": "water",
 		"dust_color": Color(0.5, 0.36, 0.22),
 		"sky": "qwantani_dusk_2_puresky", "sky_energy": 0.5, "sun_color": Color(1.0, 0.72, 0.45), "sun_energy": 1.6,
 		"sun_pitch": -18.0, "sun_yaw": -100.0,
@@ -104,6 +107,7 @@ const THEMES := {
 	"snow": {
 		"horizon_snow": true, "horizon_min": 90.0, "horizon_max": 240.0,
 		"label": "Neve",
+		"puddle": "ice",
 		"dust_color": Color(0.93, 0.96, 1.0),
 		"sky": "snow_field_puresky", "sky_energy": 0.55, "sun_color": Color(0.96, 0.97, 1.0), "sun_energy": 1.5,
 		"sun_pitch": -30.0, "sun_yaw": 70.0, "exposure": 0.95,
@@ -170,6 +174,7 @@ const THEMES := {
 	"moor": {
 		"fog_sky": 0.45, "fog_height_density": 0.025,
 		"label": "Charneca",
+		"puddle": "water",
 		"dust_color": Color(0.5, 0.5, 0.45),
 		"sky": "kloofendal_28d_misty_puresky", "sky_energy": 0.6, "sun_color": Color(0.9, 0.92, 0.95), "sun_energy": 1.1,
 		"sun_pitch": -35.0, "sun_yaw": -20.0, "ambient": 1.0,

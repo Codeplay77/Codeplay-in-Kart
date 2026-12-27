@@ -49,7 +49,7 @@ func play_race(track_id: String) -> void:
 	var list: Array[String] = []
 	list.assign(RACE_BY_THEME.get(theme_id, RACE))
 	var same := TrackCatalog.TRACKS.keys().filter(func(t: String) -> bool: return TrackCatalog.TRACKS[t].theme == theme_id)
-	_play(_pick(list, maxi(same.find(track_id), 0)))
+	_play(_pick(list, maxi(same.find(TrackCatalog.base_id(track_id)), 0)))
 
 
 func play_victory() -> void:

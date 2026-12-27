@@ -11,6 +11,8 @@ const PROPS := "res://assets/models/props/"
 const ItemBoxScript := preload("res://scripts/track/item_box.gd")
 const BoostPadScript := preload("res://scripts/track/boost_pad.gd")
 const WALL_HEIGHT := 9.0
+const PUDDLES := 6
+const PUDDLE_GAP := 20.0 # distância mínima entre manchas e delas para caixas, placas de turbo e rampas
 
 @export var road_width := 15.0
 @export var sample_step := 1.5
@@ -33,8 +35,11 @@ var _g_dist := PackedFloat32Array()
 var _g_idx := PackedInt32Array()
 
 var theme: Dictionary = {}
+var mirrored := false # troca esquerda e direita (definir antes de entrar na árvore)
+var with_items := true # o contra o relógio corre sem caixas de item
 var liquid_y := -INF
 var _ramps: Array = []
+var _busy: Array[float] = [] # deslocamentos já ocupados por caixas, placas, rampas e manchas
 var _noise := FastNoiseLite.new()
 var _noise_big := FastNoiseLite.new()
 var _rng := RandomNumberGenerator.new()
@@ -136,6 +141,9 @@ func distance_to_road(x: float, z: float) -> float:
 
 func _build_curve() -> void:
 	var pts := _layout_points()
+	if mirrored:
+		for i in pts.size():
+			pts[i].x = -pts[i].x
 	var n := pts.size()
 	curve.clear_points()
 	curve.bake_interval = 0.5
@@ -730,6 +738,9 @@ func _fallback_arch(xf: Transform3D) -> void:
 
 
 func add_item_row(offset: float, lanes := [-0.55, -0.18, 0.18, 0.55]) -> void:
+	_busy.append(offset)
+	if not with_items:
+		return
 	var xf := sample(offset)
 	for l: float in lanes:
 		var box := Area3D.new()
@@ -738,7 +749,31 @@ func add_item_row(offset: float, lanes := [-0.55, -0.18, 0.18, 0.55]) -> void:
 		add_child(box)
 
 
+## Espalha as manchas do tema em pontos sorteados, longe do grid e dos outros elementos.
+## No multijogador, a mesma semente dá as mesmas manchas em todas as máquinas.
+func add_puddles(seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var left := PUDDLES
+	for attempt in 200:
+		if left == 0:
+			return
+		var offset := rng.randf_range(40.0, length - 60.0)
+		var lateral := rng.randf_range(-0.7, 0.7)
+		if _busy.any(func(o: float) -> bool: return absf(o - offset) < PUDDLE_GAP):
+			continue
+		_busy.append(offset)
+		left -= 1
+		var xf := sample(offset)
+		var p := Puddle.create(theme.puddle)
+		p.transform = Transform3D(xf.basis, xf.origin + xf.basis.x * lateral * road_width * 0.5)
+		add_child(p)
+
+
 func add_boost_pad(offset: float, lateral: float) -> void:
+	_busy.append(offset)
+	if mirrored:
+		lateral = -lateral
 	var xf := sample(offset)
 	var pad := Area3D.new()
 	pad.set_script(BoostPadScript)
@@ -747,7 +782,10 @@ func add_boost_pad(offset: float, lateral: float) -> void:
 
 
 func add_ramp(offset: float, lateral: float, width := 6.0, ramp_len := 7.0, height := 1.5) -> void:
+	if mirrored:
+		lateral = -lateral
 	_ramps.append([offset, lateral])
+	_busy.append(offset)
 	var xf := sample(offset)
 	var body := StaticBody3D.new()
 	body.collision_layer = Kart.LAYER_TRACK

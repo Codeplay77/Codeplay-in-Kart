@@ -16,7 +16,7 @@ const TRACKS := {
 	"oasis_escondido": {"name": "Oásis Escondido", "theme": "desert", "overrides": {
 		"sky": "qwantani_dusk_2_puresky", "sky_energy": 0.5, "sun_color": Color(1.0, 0.68, 0.42), "sun_pitch": -14.0, "sun_yaw": -100.0,
 		"fog_color": Color(0.95, 0.66, 0.45), "hill_base": -13.0, "hill_var": 22.0,
-		"liquid": "water", "liquid_level": -1.0,
+		"liquid": "water", "liquid_level": -1.0, "puddle": "water",
 		"scatter": [
 			["palm_tree", 230, 1.0, 200.0, 0.8, 1.3, 0.25, true, {}],
 			["bush", 160, 0.0, 120.0, 0.7, 1.4, 0.3, false, {}],
@@ -74,14 +74,35 @@ const CLASSES := [
 ]
 
 const POINTS := [15, 12, 10, 8, 6, 4, 2, 1]
+const MIRROR := "~espelhada" # sufixo do id: a mesma pista com esquerda e direita trocadas
 
 
 static func ids() -> Array:
 	return TRACKS.keys()
 
 
+static func base_id(track_id: String) -> String:
+	return track_id.trim_suffix(MIRROR)
+
+
+static func is_mirrored(track_id: String) -> bool:
+	return track_id.ends_with(MIRROR)
+
+
+static func with_mirror(track_id: String, on: bool) -> String:
+	return base_id(track_id) + (MIRROR if on else "")
+
+
+static func exists(track_id: String) -> bool:
+	return TRACKS.has(base_id(track_id))
+
+
 static func get_def(track_id: String) -> Dictionary:
-	return TRACKS.get(track_id, TRACKS.sunset_valley)
+	var def: Dictionary = TRACKS.get(base_id(track_id), TRACKS.sunset_valley)
+	if is_mirrored(track_id):
+		def = def.duplicate()
+		def.name += " (espelhada)"
+	return def
 
 
 static func cup_of(track_id: String) -> Dictionary:
@@ -100,8 +121,11 @@ static func get_cup(cup_id: String) -> Dictionary:
 
 static func instantiate(track_id: String) -> Track:
 	var def := get_def(track_id)
+	var t: Track
 	if def.has("scene"):
-		return (load(def.scene) as PackedScene).instantiate() as Track
-	var t := ThemedTrack.new()
-	t.track_id = track_id
+		t = (load(def.scene) as PackedScene).instantiate() as Track
+	else:
+		t = ThemedTrack.new()
+		(t as ThemedTrack).track_id = base_id(track_id)
+	t.mirrored = is_mirrored(track_id)
 	return t
