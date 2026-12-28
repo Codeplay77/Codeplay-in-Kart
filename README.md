@@ -62,7 +62,9 @@ Um projeto do **CodePlay**. Conheça mais em **[codeplay.com.br](https://codepla
 - **Todos os modelos 3D são gerados por scripts do Blender** (`tools/blender/`), reproduzíveis e fáceis de estender.
 - **Áudio**: motores com marchas a partir de loops gravados, trilha com transições suaves e efeitos sonoros CC0.
 
-**[Android no Google Play](https://play.google.com/store/apps/details?id=org.codeplay.kart)** · **[Baixar no CodePlay](https://codeplay.com.br/aplicativos/4ea2b1a3-51f6-4c79-913b-8e69954f6910/codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)** · [Guia passo a passo](https://codeplay.com.br/guias/baixar-e-jogar-codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)
+<a href="https://play.google.com/store/apps/details?id=org.codeplay.kart"><img alt="Disponível no Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/pt-br_badge_web_generic.png" height="80"></a>
+
+**Windows e Linux: [baixar no CodePlay](https://codeplay.com.br/aplicativos/4ea2b1a3-51f6-4c79-913b-8e69954f6910/codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)** · [Guia passo a passo](https://codeplay.com.br/guias/baixar-e-jogar-codeplay-in-kart?utm_source=github&utm_medium=referral&utm_campaign=codeplay-in-kart)
 
 ## Como jogar
 
