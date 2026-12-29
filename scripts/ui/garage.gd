@@ -46,7 +46,7 @@ func _ready() -> void:
 	var name_row := HBoxContainer.new()
 	name_row.add_child(_fixed(UITheme.label("Piloto", 22, UITheme.MUTED), 150))
 	var name_edit := LineEdit.new()
-	name_edit.text = str(_cfg.get("driver_name", "Você"))
+	name_edit.text = tr(str(_cfg.get("driver_name", "Você")))
 	name_edit.max_length = 16
 	name_edit.custom_minimum_size = Vector2(340, 44)
 	name_edit.text_changed.connect(func(t: String) -> void: _cfg.driver_name = t if t.strip_edges() != "" else "Você")
@@ -208,7 +208,7 @@ func _color_picker(parent: Control) -> void:
 		var lc: Dictionary = KartCatalog.LOCKED_COLORS[id]
 		colors.append(lc.color)
 		if not "color:" + id in GameState.progress.unlocked:
-			locked[lc.color] = "Cor %s: %s." % [lc.name, GameState.part_unlock_hint("color", id)]
+			locked[lc.color] = tr("Cor %s") % tr(lc.name) + ": %s." % [ GameState.part_unlock_hint("color", id)]
 	for c: Color in colors:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(74, 74)
@@ -234,7 +234,7 @@ func _color_picker(parent: Control) -> void:
 		b.pressed.connect(func() -> void:
 			if locked.has(c):
 				_refresh()
-				_lock_label.text = "BLOQUEADA — " + locked[c]
+				_lock_label.text = tr("BLOQUEADA — %s") % locked[c]
 				return
 			_cfg[_slot] = c
 			_showroom.kart.apply_colors(_cfg)
@@ -249,11 +249,11 @@ func _refresh() -> void:
 		var cat: Dictionary = KartCatalog.catalog(kind)
 		var lbl: Label = _part_labels[kind]
 		var unlocked := GameState.is_part_unlocked(kind, _cfg[kind])
-		lbl.text = cat[_cfg[kind]].name + ("" if unlocked else " (bloq.)")
+		lbl.text = tr(cat[_cfg[kind]].name) + ("" if unlocked else " " + tr("(bloq.)"))
 		lbl.label_settings.font_color = UITheme.TEXT if unlocked else Color(1.0, 0.6, 0.4)
 		if not unlocked:
-			locks.append("%s: %s" % [cat[_cfg[kind]].name, GameState.part_unlock_hint(kind, _cfg[kind])])
-	_lock_label.text = ("BLOQUEADO — " + "; ".join(locks) + ". Só peças liberadas são salvas.") if not locks.is_empty() else ""
+			locks.append("%s: %s" % [tr(cat[_cfg[kind]].name), GameState.part_unlock_hint(kind, _cfg[kind])])
+	_lock_label.text = tr("BLOQUEADO — %s. Só peças liberadas são salvas.") % "; ".join(locks) if not locks.is_empty() else ""
 	_desc.text = KartCatalog.BODIES[_cfg.body].desc
 	var stats := KartCatalog.compute_stats(_cfg)
 	for key: String in _stat_bars:

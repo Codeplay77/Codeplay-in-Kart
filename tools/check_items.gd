@@ -18,6 +18,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _run() -> void:
 	await process_frame
+	TranslationServer.set_locale("pt") # as dicas são comparadas em português
 	var race: GDScript = load("res://scripts/race/race_manager.gd")
 	var tops := {"mine": race.ITEMS_FRONT, "orb": race.ITEMS_MID, "turbo": race.ITEMS_BACK}
 	for top: String in tops:

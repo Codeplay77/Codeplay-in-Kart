@@ -59,7 +59,7 @@ func _ready() -> void:
 	stats.position = Vector2(86, 752)
 	root.add_child(stats)
 	_titles.append(stats)
-	var driver := UITheme.label("PRONTO PARA O GRID\n%s" % GameState.player_name(), 21, UITheme.TEXT)
+	var driver := UITheme.label(tr("PRONTO PARA O GRID") + "\n" + tr(GameState.player_name()), 21, UITheme.TEXT)
 	driver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	driver.position = Vector2(-470, -155)
 	driver.custom_minimum_size.x = 380
@@ -159,7 +159,7 @@ func _build_setup(root: Control) -> void:
 
 	var laps := OptionButton.new()
 	for n in [1, 2, 3, 4, 5]:
-		laps.add_item("%d volta%s" % [n, "s" if n > 1 else ""])
+		laps.add_item(UITheme.laps_text(n))
 	laps.select(clampi(int(GameState.race_settings.laps) - 1, 0, 4))
 	laps.item_selected.connect(func(i: int) -> void: GameState.race_settings.laps = i + 1)
 	_row(grid, "Voltas", laps)
@@ -219,10 +219,10 @@ func _update_info() -> void:
 	var tid: String = GameState.race_settings.track
 	var def := TrackCatalog.get_def(tid)
 	var theme_label: String = TrackThemes.THEMES[def.theme].label
-	_track_info.text = "%s  ·  %s  ·  %d m" % [def.name, theme_label, int(TrackPreview.track_length(tid))]
+	_track_info.text = "%s  ·  %s  ·  %d m" % [tr(def.name), tr(theme_label), int(TrackPreview.track_length(tid))]
 	if GameState.race_settings.time_trial:
 		var best := Ghost.load_best(Ghost.path_for(tid, GameState.current_class().id))
-		_track_info.text += "\nRecorde: %s" % (UITheme.format_time(best.time) if best.has("time") else "ainda não há")
+		_track_info.text += "\n" + tr("Recorde: %s") % (UITheme.format_time(best.time) if best.has("time") else tr("ainda não há"))
 
 
 func _open_setup() -> void:

@@ -135,7 +135,7 @@ func _close_button() -> Button:
 ## Desafios de corrida: o que fazer, o que libera e quais já foram feitos.
 func _open_challenges() -> void:
 	var v := _open_overlay("DESAFIOS")
-	v.add_child(UITheme.label("Valem na corrida rápida e na carreira. Vitória e pódio pedem ao menos %d adversários." % Challenges.MIN_RIVALS, 18, UITheme.MUTED))
+	v.add_child(UITheme.label(tr("Valem na corrida rápida e na carreira. Vitória e pódio pedem ao menos %d adversários.") % Challenges.MIN_RIVALS, 18, UITheme.MUTED))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 28)
@@ -147,7 +147,7 @@ func _open_challenges() -> void:
 		var color := Color(0.5, 1.0, 0.6) if done else UITheme.TEXT
 		grid.add_child(UITheme.label(ch.name, 22, color, true))
 		grid.add_child(UITheme.label(ch.desc, 19, UITheme.MUTED))
-		grid.add_child(UITheme.label(("Feito: " if done else "") + reward_name(ch.reward), 19, color))
+		grid.add_child(UITheme.label(tr("Feito: %s") % reward_name(ch.reward) if done else reward_name(ch.reward), 19, color))
 	var close := _close_button()
 	close.custom_minimum_size = Vector2(480, 52)
 	v.add_child(close)
@@ -206,7 +206,7 @@ func _build_card(index: int) -> Control:
 	v.add_child(banner)
 	var head := HBoxContainer.new()
 	v.add_child(head)
-	var name_l := UITheme.label(cup.name.to_upper(), 28, cup.color, true)
+	var name_l := UITheme.label(tr(cup.name).to_upper(), 28, cup.color, true)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name_l)
 	var trophy := TrophyIcon.new()
@@ -214,7 +214,7 @@ func _build_card(index: int) -> Control:
 	trophy.custom_minimum_size = Vector2(44, 44)
 	head.add_child(trophy)
 	if Story.RIVALS.has(cup.id):
-		v.add_child(UITheme.label("Rival: %s" % Story.RIVALS[cup.id].name, 17, UITheme.MUTED))
+		v.add_child(UITheme.label(tr("Rival: %s") % Story.RIVALS[cup.id].name, 17, UITheme.MUTED))
 
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -239,7 +239,7 @@ func _build_card(index: int) -> Control:
 	var rewards := []
 	for r: String in cup.rewards:
 		rewards.append(reward_name(r))
-	var rl := UITheme.label("Recompensas:\n" + "\n".join(rewards), 17, UITheme.MUTED)
+	var rl := UITheme.label(tr("Recompensas:") + "\n" + "\n".join(rewards), 17, UITheme.MUTED)
 	rl.custom_minimum_size = Vector2(330, 0)
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(rl)
@@ -274,7 +274,7 @@ func _refresh_card(card: Control) -> void:
 	var parts := []
 	for i in TrackCatalog.CLASSES.size():
 		var tp := GameState.cup_trophy(cup.id, i)
-		parts.append("%s: %s" % [TrackCatalog.CLASSES[i].name, ["—", "Ouro", "Prata", "Bronze"][tp]])
+		parts.append("%s: %s" % [TrackCatalog.CLASSES[i].name, tr(["—", "Ouro", "Prata", "Bronze"][tp])])
 	(card.find_child("Classes", true, false) as Label).text = "   ".join(parts)
 	var play := card.find_child("Play", true, false) as Button
 	play.disabled = not unlocked
@@ -283,7 +283,7 @@ func _refresh_card(card: Control) -> void:
 	if unlocked:
 		status.text = ""
 	else:
-		status.text = "Bloqueada — ganhe um troféu na %s para liberar." % TrackCatalog.CUPS[index - 1].name
+		status.text = tr("Bloqueada — ganhe um troféu na %s para liberar.") % tr(TrackCatalog.CUPS[index - 1].name)
 	card.modulate = Color.WHITE if unlocked else Color(0.78, 0.8, 0.85)
 
 
@@ -291,10 +291,10 @@ static func reward_name(r: String) -> String:
 	var kind := r.get_slice(":", 0)
 	var id := r.get_slice(":", 1)
 	if kind == "color":
-		return "Cor " + KartCatalog.LOCKED_COLORS[id].name
+		return str(TranslationServer.translate("Cor %s")) % TranslationServer.translate(KartCatalog.LOCKED_COLORS[id].name)
 	var label: String = {"body": "Carroceria", "wheels": "Rodas", "spoiler": "Aerofólio"}.get(kind, kind)
 	var cat: Dictionary = KartCatalog.catalog(kind)
-	return "%s %s" % [label, cat[id].name if cat.has(id) else id]
+	return str(TranslationServer.translate("%s %s")) % [TranslationServer.translate(label), TranslationServer.translate(cat[id].name) if cat.has(id) else id]
 
 
 class TrophyIcon extends Control:

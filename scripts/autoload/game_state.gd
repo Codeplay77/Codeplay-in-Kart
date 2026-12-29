@@ -78,8 +78,8 @@ func part_unlock_hint(kind: String, id: String) -> String:
 	var key := "%s:%s" % [kind, id]
 	for c: Dictionary in TrackCatalog.CUPS:
 		if key in c.rewards:
-			return "ganhe um troféu na %s" % c.name
-	return "complete o desafio “%s”" % Challenges.name_for(key)
+			return tr("ganhe um troféu na %s") % tr(c.name)
+	return tr("complete o desafio “%s”") % tr(Challenges.name_for(key))
 
 
 ## Dá as recompensas dos desafios feitos na corrida e devolve só os que são novos.

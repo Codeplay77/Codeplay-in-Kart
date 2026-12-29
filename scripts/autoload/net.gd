@@ -92,7 +92,7 @@ func host_game(port := PORT) -> Error:
 	var p := ENetMultiplayerPeer.new()
 	var err := p.create_server(port, MAX_PLAYERS - 1)
 	if err != OK:
-		last_error = "Não foi possível abrir a porta %d (%s). Outro programa pode estar usando." % [port, error_string(err)]
+		last_error = tr("Não foi possível abrir a porta %d (%s). Outro programa pode estar usando.") % [port, error_string(err)]
 		return err
 	_start_host(p)
 	return OK
@@ -162,12 +162,12 @@ func join_game(address: String, port := PORT) -> Error:
 	var p := ENetMultiplayerPeer.new()
 	var err := p.create_client(address, port)
 	if err != OK:
-		last_error = "Endereço inválido (%s)." % error_string(err)
+		last_error = tr("Endereço inválido (%s).") % error_string(err)
 		return err
 	_peer = p
 	multiplayer.multiplayer_peer = p
 	last_error = ""
-	_join_timeout(p, "A sala não respondeu. Confira o IP, a porta %d e o firewall de quem hospeda." % port)
+	_join_timeout(p, tr("A sala não respondeu. Confira o IP, a porta %d e o firewall de quem hospeda.") % port)
 	return OK
 
 
@@ -264,9 +264,9 @@ func _register(info: Dictionary, version: String) -> void:
 	if not is_host():
 		return
 	var id := multiplayer.get_remote_sender_id()
-	var reason := ""
+	var reason := "" # vai em português e sem números: a tela de quem recebe traduz
 	if version != _version():
-		reason = "Versões diferentes: a sala está na %s e você na %s." % [_version(), version]
+		reason = "Versões diferentes: atualize o jogo para a mesma versão da sala."
 	elif _in_race:
 		reason = "A corrida já começou. Tente de novo quando a sala voltar ao lobby."
 	elif players.size() >= MAX_PLAYERS:

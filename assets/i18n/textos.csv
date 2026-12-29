@@ -1,0 +1,482 @@
+keys,en,de,es,ru,zh
+OPÇÕES,OPTIONS,OPTIONEN,OPCIONES,НАСТРОЙКИ,选项
+Ajuste o jogo ao seu jeito de pilotar.,Tune the game to the way you drive.,Passe das Spiel an deinen Fahrstil an.,Ajusta el juego a tu forma de pilotar.,Настройте игру под свой стиль езды.,按你的驾驶习惯调整游戏。
+Voltar,Back,Zurück,Volver,Назад,返回
+Vídeo,Video,Video,Vídeo,Видео,视频
+Modo de tela,Display mode,Anzeigemodus,Modo de pantalla,Режим экрана,显示模式
+Janela,Windowed,Fenster,Ventana,В окне,窗口
+Tela cheia,Fullscreen,Vollbild,Pantalla completa,Полный экран,全屏
+Tela cheia exclusiva,Exclusive fullscreen,Exklusives Vollbild,Pantalla completa exclusiva,Эксклюзивный полный экран,独占全屏
+Resolução (janela),Resolution (window),Auflösung (Fenster),Resolución (ventana),Разрешение (окно),分辨率（窗口）
+Sincronização vertical (VSync),Vertical sync (VSync),Vertikale Synchr. (VSync),Sincronización vertical (VSync),Верт. синхронизация (VSync),垂直同步 (VSync)
+Limite de FPS,FPS limit,FPS-Limit,Límite de FPS,Лимит FPS,帧率上限
+Sem limite,Unlimited,Unbegrenzt,Sin límite,Без лимита,无限制
+Escala de renderização 3D,3D render scale,3D-Renderskalierung,Escala de renderizado 3D,Масштаб 3D-рендера,3D 渲染比例
+Gráficos,Graphics,Grafik,Gráficos,Графика,画面
+Qualidade gráfica,Graphics quality,Grafikqualität,Calidad gráfica,Качество графики,画质
+Baixa,Low,Niedrig,Baja,Низкое,低
+Média,Medium,Mittel,Media,Среднее,中
+Alta,High,Hoch,Alta,Высокое,高
+Ultra,Ultra,Ultra,Ultra,Ультра,极高
+"Baixa: sem MSAA/SSAO, sombras curtas, menos vegetação.
+Média: SSAO e brilho, FXAA.
+Alta: MSAA 2x, sombras 4K (padrão).
+Ultra: MSAA 4x, sombras longas e suaves, mais vegetação.
+
+Mudanças de vegetação e sombras valem a partir da próxima corrida.","Low: no MSAA/SSAO, short shadows, less vegetation.
+Medium: SSAO and glow, FXAA.
+High: 2x MSAA, 4K shadows (default).
+Ultra: 4x MSAA, long soft shadows, more vegetation.
+
+Vegetation and shadow changes apply from the next race.","Niedrig: kein MSAA/SSAO, kurze Schatten, weniger Vegetation.
+Mittel: SSAO und Leuchten, FXAA.
+Hoch: 2x MSAA, 4K-Schatten (Standard).
+Ultra: 4x MSAA, lange weiche Schatten, mehr Vegetation.
+
+Änderungen an Vegetation und Schatten gelten ab dem nächsten Rennen.","Baja: sin MSAA/SSAO, sombras cortas, menos vegetación.
+Media: SSAO y brillo, FXAA.
+Alta: MSAA 2x, sombras 4K (predeterminado).
+Ultra: MSAA 4x, sombras largas y suaves, más vegetación.
+
+Los cambios de vegetación y sombras se aplican desde la próxima carrera.","Низкое: без MSAA/SSAO, короткие тени, меньше растительности.
+Среднее: SSAO и свечение, FXAA.
+Высокое: MSAA 2x, тени 4K (по умолчанию).
+Ультра: MSAA 4x, длинные мягкие тени, больше растительности.
+
+Изменения растительности и теней вступят в силу со следующей гонки.","低：无 MSAA/SSAO，短阴影，植被较少。
+中：SSAO 和辉光，FXAA。
+高：2x MSAA，4K 阴影（默认）。
+极高：4x MSAA，长而柔和的阴影，植被更多。
+
+植被和阴影的改动从下一场比赛起生效。"
+"Baixa: sombras curtas, pouca vegetação (padrão).
+Média: sombras um pouco mais longas, mais vegetação.
+Alta: brilho, sombras mais nítidas, clima (neve, folhas, brasas).
+Ultra: antisserrilhado SMAA, sombras longas, mais vegetação.
+
+Mudanças de vegetação e sombras valem a partir da próxima corrida.","Low: short shadows, little vegetation (default).
+Medium: slightly longer shadows, more vegetation.
+High: glow, sharper shadows, weather (snow, leaves, embers).
+Ultra: SMAA anti-aliasing, long shadows, more vegetation.
+
+Vegetation and shadow changes apply from the next race.","Niedrig: kurze Schatten, wenig Vegetation (Standard).
+Mittel: etwas längere Schatten, mehr Vegetation.
+Hoch: Leuchten, schärfere Schatten, Wetter (Schnee, Laub, Glut).
+Ultra: SMAA-Kantenglättung, lange Schatten, mehr Vegetation.
+
+Änderungen an Vegetation und Schatten gelten ab dem nächsten Rennen.","Baja: sombras cortas, poca vegetación (predeterminado).
+Media: sombras algo más largas, más vegetación.
+Alta: brillo, sombras más nítidas, clima (nieve, hojas, brasas).
+Ultra: antialiasing SMAA, sombras largas, más vegetación.
+
+Los cambios de vegetación y sombras se aplican desde la próxima carrera.","Низкое: короткие тени, мало растительности (по умолчанию).
+Среднее: тени чуть длиннее, больше растительности.
+Высокое: свечение, чёткие тени, погода (снег, листья, искры).
+Ультра: сглаживание SMAA, длинные тени, больше растительности.
+
+Изменения растительности и теней вступят в силу со следующей гонки.","低：短阴影，植被很少（默认）。
+中：阴影稍长，植被更多。
+高：辉光，更清晰的阴影，天气效果（雪、落叶、火星）。
+极高：SMAA 抗锯齿，长阴影，植被更多。
+
+植被和阴影的改动从下一场比赛起生效。"
+Mostrar FPS,Show FPS,FPS anzeigen,Mostrar FPS,Показывать FPS,显示帧率
+Áudio,Audio,Audio,Audio,Звук,音频
+Volume geral,Master volume,Gesamtlautstärke,Volumen general,Общая громкость,主音量
+Música,Music,Musik,Música,Музыка,音乐
+Efeitos sonoros,Sound effects,Soundeffekte,Efectos de sonido,Звуковые эффекты,音效
+Motor,Engine,Motor,Motor,Двигатель,引擎
+Som do motor,Engine sound,Motorsound,Sonido del motor,Звук двигателя,引擎声
+Kart 2 tempos,2-stroke kart,Zweitakt-Kart,Kart de 2 tiempos,Двухтактный карт,二冲程卡丁车
+Carro,Car,Auto,Coche,Автомобиль,汽车
+Picape,Pickup truck,Pick-up,Camioneta,Пикап,皮卡
+Clássico,Classic,Klassisch,Clásico,Классический,经典
+Jogo,Game,Spiel,Juego,Игра,游戏
+Distância da câmera,Camera distance,Kameraabstand,Distancia de la cámara,Расстояние камеры,镜头距离
+Perto,Near,Nah,Cerca,Близко,近
+Normal,Normal,Normal,Normal,Обычный,普通
+Longe,Far,Fern,Lejos,Далеко,远
+Unidade de velocidade,Speed unit,Geschwindigkeitseinheit,Unidad de velocidad,Единица скорости,速度单位
+km/h,km/h,km/h,km/h,км/ч,km/h
+Mostrar minimapa,Show minimap,Minikarte anzeigen,Mostrar minimapa,Показывать мини-карту,显示小地图
+Mostrar classificação ao vivo,Show live standings,Live-Rangliste anzeigen,Mostrar clasificación en vivo,Показывать позиции в гонке,显示实时排名
+Vibração do controle,Controller vibration,Controller-Vibration,Vibración del mando,Вибрация геймпада,手柄震动
+Zona morta do analógico,Stick dead zone,Totzone des Sticks,Zona muerta del stick,Мёртвая зона стика,摇杆死区
+Direção no toque,Touch steering,Touch-Lenkung,Dirección táctil,Сенсорное управление,触屏转向
+Botões ◀ ▶,◀ ▶ buttons,Tasten ◀ ▶,Botones ◀ ▶,Кнопки ◀ ▶,◀ ▶ 按钮
+Analógico virtual,Virtual stick,Virtueller Stick,Stick virtual,Виртуальный стик,虚拟摇杆
+Inclinar o aparelho,Tilt the device,Gerät neigen,Inclinar el dispositivo,Наклон устройства,倾斜设备
+Aceleração automática (toque),Auto-accelerate (touch),Automatisch Gas (Touch),Aceleración automática (táctil),Автогаз (сенсор),自动加速（触屏）
+Opacidade dos botões de toque,Touch button opacity,Deckkraft der Touch-Tasten,Opacidad de los botones táctiles,Прозрачность кнопок,触屏按钮不透明度
+Progresso da carreira,Career progress,Karrierefortschritt,Progreso de la carrera,Прогресс карьеры,生涯进度
+Apagar progresso…,Erase progress…,Fortschritt löschen…,Borrar progreso…,Стереть прогресс…,清除进度…
+Confirmar: apagar tudo?,Confirm: erase everything?,Sicher: alles löschen?,¿Confirmar: borrar todo?,Точно стереть всё?,确认全部清除？
+Progresso apagado,Progress erased,Fortschritt gelöscht,Progreso borrado,Прогресс стёрт,进度已清除
+Controles,Controls,Steuerung,Controles,Управление,操作
+Ação,Action,Aktion,Acción,Действие,动作
+Teclado,Keyboard,Tastatur,Teclado,Клавиатура,键盘
+Joystick,Controller,Controller,Mando,Геймпад,手柄
+Restaurar padrão,Restore defaults,Standard wiederherstellen,Restablecer,Сбросить,恢复默认
+Analógico esquerdo e direcional sempre viram o kart.,The left stick and D-pad always steer the kart.,Linker Stick und Steuerkreuz lenken immer das Kart.,El stick izquierdo y la cruceta siempre giran el kart.,Левый стик и крестовина всегда поворачивают карт.,左摇杆和十字键始终可以转向。
+Aperte um botão… (%ds),Press a button… (%ds),Taste drücken… (%ds),Pulsa un botón… (%ds),Нажмите кнопку… (%d с),请按下按钮…（%d 秒）
+Pressione uma tecla… (Esc cancela),Press a key… (Esc cancels),Taste drücken… (Esc: Abbruch),Pulsa una tecla… (Esc cancela),Нажмите клавишу… (Esc — отмена),请按下按键…（Esc 取消）
+Acelerar,Accelerate,Gas geben,Acelerar,Газ,加速
+Frear / ré,Brake / reverse,Bremsen / rückwärts,Frenar / marcha atrás,Тормоз / назад,刹车／倒车
+Virar à esquerda,Steer left,Nach links lenken,Girar a la izquierda,Поворот влево,左转
+Virar à direita,Steer right,Nach rechts lenken,Girar a la derecha,Поворот вправо,右转
+Drift,Drift,Drift,Derrape,Дрифт,漂移
+Usar item,Use item,Item benutzen,Usar objeto,Предмет,使用道具
+Olhar para trás,Look back,Zurückblicken,Mirar atrás,Взгляд назад,向后看
+Reaparecer,Respawn,Zurücksetzen,Reaparecer,Возврат на трассу,重置位置
+Pausa,Pause,Pause,Pausa,Пауза,暂停
+Guia,Guide,Guide,Guía,Guide,导航键
+Analógico E,Left stick,L-Stick,Stick izq.,Левый стик,左摇杆
+Analógico E ←,Left stick ←,L-Stick ←,Stick izq. ←,Левый стик ←,左摇杆 ←
+Analógico E →,Left stick →,L-Stick →,Stick izq. →,Левый стик →,左摇杆 →
+Analógico E ↑,Left stick ↑,L-Stick ↑,Stick izq. ↑,Левый стик ↑,左摇杆 ↑
+Analógico E ↓,Left stick ↓,L-Stick ↓,Stick izq. ↓,Левый стик ↓,左摇杆 ↓
+Analógico D ←,Right stick ←,R-Stick ←,Stick der. ←,Правый стик ←,右摇杆 ←
+Analógico D →,Right stick →,R-Stick →,Stick der. →,Правый стик →,右摇杆 →
+Analógico D ↑,Right stick ↑,R-Stick ↑,Stick der. ↑,Правый стик ↑,右摇杆 ↑
+Analógico D ↓,Right stick ↓,R-Stick ↓,Stick der. ↓,Правый стик ↓,右摇杆 ↓
+%s Selecionar,%s Select,%s Auswählen,%s Seleccionar,%s Выбрать,%s 选择
+%s Voltar,%s Back,%s Zurück,%s Volver,%s Назад,%s 返回
+LB/RB Abas,LB/RB Tabs,LB/RB Reiter,LB/RB Pestañas,LB/RB Вкладки,LB/RB 切换标签
+LB/RB Classe,LB/RB Class,LB/RB Klasse,LB/RB Clase,LB/RB Класс,LB/RB 切换级别
+RS Girar kart,RS Rotate kart,RS Kart drehen,RS Girar kart,RS Повернуть карт,RS 旋转卡丁车
+KART ARCADE  /  ESCOLHA SEU CAMINHO,ARCADE KARTING  /  CHOOSE YOUR PATH,ARCADE-KART  /  WÄHLE DEINEN WEG,KART ARCADE  /  ELIGE TU CAMINO,АРКАДНЫЙ КАРТИНГ  /  ВЫБЕРИ СВОЙ ПУТЬ,街机卡丁车  /  选择你的道路
+Domine o drift. Conquiste cada curva.,Master the drift. Conquer every corner.,Meistere den Drift. Erobere jede Kurve.,Domina el derrape. Conquista cada curva.,Освой дрифт. Покори каждый поворот.,掌控漂移，征服每个弯道。
+DOMINE O DRIFT. CONQUISTE CADA CURVA.,MASTER THE DRIFT. CONQUER EVERY CORNER.,MEISTERE DEN DRIFT. EROBERE JEDE KURVE.,DOMINA EL DERRAPE. CONQUISTA CADA CURVA.,ОСВОЙ ДРИФТ. ПОКОРИ КАЖДЫЙ ПОВОРОТ.,掌控漂移，征服每个弯道。
+Carreira,Career,Karriere,Carrera profesional,Карьера,生涯模式
+Corrida rápida,Quick race,Schnelles Rennen,Carrera rápida,Быстрая гонка,快速比赛
+Multijogador,Multiplayer,Mehrspieler,Multijugador,Мультиплеер,多人游戏
+Garagem,Garage,Garage,Garaje,Гараж,车库
+Opções,Options,Optionen,Opciones,Настройки,选项
+Sair,Quit,Beenden,Salir,Выход,退出
+16 PISTAS    /    4 COPAS    /    SEU KART,16 TRACKS    /    4 CUPS    /    YOUR KART,16 STRECKEN    /    4 CUPS    /    DEIN KART,16 PISTAS    /    4 COPAS    /    TU KART,16 ТРАСС    /    4 КУБКА    /    ТВОЙ КАРТ,16 条赛道    /    4 个杯赛    /    你的卡丁车
+PRONTO PARA O GRID,READY FOR THE GRID,BEREIT FÜR DEN START,LISTO PARA LA PARRILLA,ГОТОВ К СТАРТУ,准备发车
+Você,You,Du,Tú,Вы,你
+CORRIDA RÁPIDA,QUICK RACE,SCHNELLES RENNEN,CARRERA RÁPIDA,БЫСТРАЯ ГОНКА,快速比赛
+Escolha o circuito e prepare sua próxima largada.,Pick a track and get ready for your next start.,Wähle eine Strecke und mach dich bereit für den Start.,Elige el circuito y prepara tu próxima salida.,Выберите трассу и готовьтесь к старту.,选择赛道，准备下一次发车。
+Corrida,Race,Rennen,Carrera,Гонка,比赛
+Contra o relógio,Time trial,Zeitfahren,Contrarreloj,Гонка на время,计时赛
+Modo,Mode,Modus,Modo,Режим,模式
+Espelhado,Mirrored,Gespiegelt,Espejo,Зеркальная,镜像
+Traçado,Layout,Streckenführung,Trazado,Вариант трассы,赛道布局
+Voltas,Laps,Runden,Vueltas,Круги,圈数
+1 volta,1 lap,1 Runde,1 vuelta,Круги: 1,1 圈
+%d voltas,%d laps,%d Runden,%d vueltas,Круги: %d,%d 圈
+Adversários,Opponents,Gegner,Rivales,Соперники,对手
+Classe,Class,Klasse,Clase,Класс,级别
+Classe:,Class:,Klasse:,Clase:,Класс:,级别：
+LARGAR!,START!,START!,¡SALIR!,СТАРТ!,发车！
+Recorde: %s,Record: %s,Rekord: %s,Récord: %s,Рекорд: %s,纪录：%s
+ainda não há,none yet,noch keiner,aún no hay,пока нет,暂无
+Vale do Pôr do Sol,Sunset Valley,Tal der Abendsonne,Valle del Ocaso,Долина заката,落日山谷
+Dunas Douradas,Golden Dunes,Goldene Dünen,Dunas Doradas,Золотые дюны,黄金沙丘
+Praia Coqueiral,Coconut Beach,Kokosstrand,Playa Cocotal,Кокосовый пляж,椰林海滩
+Bosque Outonal,Autumn Woods,Herbstwald,Bosque Otoñal,Осенний лес,秋日林地
+Pico Nevado,Snowy Peak,Schneegipfel,Pico Nevado,Снежный пик,雪峰
+Cânion Vermelho,Red Canyon,Roter Canyon,Cañón Rojo,Красный каньон,红色峡谷
+Avenida Neon,Neon Avenue,Neon-Allee,Avenida Neón,Неоновый проспект,霓虹大道
+Charneca da Névoa,Misty Moor,Nebelmoor,Páramo Brumoso,Туманная пустошь,迷雾荒原
+Cratera Ardente,Blazing Crater,Glühender Krater,Cráter Ardiente,Пылающий кратер,炽热火口
+Oásis Escondido,Hidden Oasis,Verborgene Oase,Oasis Escondido,Скрытый оазис,隐秘绿洲
+Ilha dos Ventos,Windy Isle,Insel der Winde,Isla de los Vientos,Остров ветров,风之岛
+Geleira Cristal,Crystal Glacier,Kristallgletscher,Glaciar Cristal,Хрустальный ледник,水晶冰川
+Metrópole Noturna,Night Metropolis,Nachtmetropole,Metrópolis Nocturna,Ночной мегаполис,暗夜都市
+Desfiladeiro do Eco,Echo Gorge,Echoschlucht,Desfiladero del Eco,Ущелье эха,回声峡谷
+Floresta Ancestral,Ancient Forest,Uralter Wald,Bosque Ancestral,Древний лес,远古森林
+Coração do Vulcão,Heart of the Volcano,Herz des Vulkans,Corazón del Volcán,Сердце вулкана,火山之心
+%s (espelhada),%s (mirrored),%s (gespiegelt),%s (espejo),%s (зеркальная),%s（镜像）
+Copa Brisa,Breeze Cup,Brisen-Cup,Copa Brisa,Кубок Бриза,微风杯
+Copa Trovão,Thunder Cup,Donner-Cup,Copa Trueno,Кубок Грома,雷霆杯
+Copa Vulcão,Volcano Cup,Vulkan-Cup,Copa Volcán,Кубок Вулкана,火山杯
+Copa Lendária,Legendary Cup,Legenden-Cup,Copa Legendaria,Кубок Легенд,传奇杯
+Vale,Valley,Tal,Valle,Долина,山谷
+Deserto,Desert,Wüste,Desierto,Пустыня,沙漠
+Praia,Beach,Strand,Playa,Пляж,海滩
+Outono,Autumn,Herbst,Otoño,Осень,秋天
+Neve,Snow,Schnee,Nieve,Снег,雪地
+Cânion,Canyon,Canyon,Cañón,Каньон,峡谷
+Noite,Night,Nacht,Noche,Ночь,夜晚
+Charneca,Moor,Moor,Páramo,Пустошь,荒原
+Vulcão,Volcano,Vulkan,Volcán,Вулкан,火山
+MULTIJOGADOR,MULTIPLAYER,MEHRSPIELER,MULTIJUGADOR,МУЛЬТИПЛЕЕР,多人游戏
+Corra com os amigos pela internet ou na rede local.,Race with friends online or on your local network.,Fahre mit Freunden im Internet oder im lokalen Netzwerk.,Corre con tus amigos por internet o en red local.,Гоняйте с друзьями по интернету или локальной сети.,通过互联网或局域网与好友比赛。
+Seu piloto: %s,Your driver: %s,Dein Fahrer: %s,Tu piloto: %s,Ваш гонщик: %s,你的车手：%s
+"Para trocar o nome, vá na Garagem.","To change the name, go to the Garage.",Den Namen änderst du in der Garage.,"Para cambiar el nombre, ve al Garaje.",Имя можно сменить в Гараже.,可在车库中更改名字。
+REDE LOCAL / POR IP,LOCAL NETWORK / BY IP,LOKALES NETZWERK / PER IP,RED LOCAL / POR IP,ЛОКАЛЬНАЯ СЕТЬ / ПО IP,局域网 / IP 连接
+Criar sala por IP,Create room by IP,Raum per IP erstellen,Crear sala por IP,Создать комнату по IP,通过 IP 创建房间
+Ou entre na sala de um amigo pelo IP dele:,Or join a friend's room using their IP:,Oder tritt dem Raum eines Freundes per IP bei:,O entra en la sala de un amigo con su IP:,Или войдите в комнату друга по его IP:,或输入好友的 IP 加入房间：
+Ex.: 192.168.0.10,E.g.: 192.168.0.10,Z. B.: 192.168.0.10,Ej.: 192.168.0.10,Напр.: 192.168.0.10,例如：192.168.0.10
+Entrar,Join,Beitreten,Entrar,Войти,加入
+"Na mesma rede (Wi-Fi ou cabo), use o IP que aparece para quem criou a sala.
+Amigos longe? Usem o Hamachi, o Radmin VPN ou o ZeroTier e digitem o IP mostrado pelo programa.
+Quem cria a sala pode precisar liberar o jogo no Firewall do Windows (porta UDP %d).","On the same network (Wi-Fi or cable), use the IP shown to whoever created the room.
+Friends far away? Use Hamachi, Radmin VPN or ZeroTier and enter the IP shown by the program.
+The host may need to allow the game through Windows Firewall (UDP port %d).","Im selben Netzwerk (WLAN oder Kabel): Nutze die IP, die beim Ersteller des Raums angezeigt wird.
+Freunde weit weg? Nutzt Hamachi, Radmin VPN oder ZeroTier und gebt die dort angezeigte IP ein.
+Der Gastgeber muss das Spiel eventuell in der Windows-Firewall freigeben (UDP-Port %d).","En la misma red (Wi-Fi o cable), usa la IP que ve quien creó la sala.
+¿Amigos lejos? Usen Hamachi, Radmin VPN o ZeroTier y escriban la IP que muestra el programa.
+Quien crea la sala quizá deba permitir el juego en el Firewall de Windows (puerto UDP %d).","В одной сети (Wi-Fi или кабель) используйте IP, который видит создатель комнаты.
+Друзья далеко? Используйте Hamachi, Radmin VPN или ZeroTier и введите IP из программы.
+Создателю комнаты может понадобиться разрешить игру в брандмауэре Windows (UDP-порт %d).","在同一网络（Wi-Fi 或网线）中，请使用房主屏幕上显示的 IP。
+好友不在身边？请使用 Hamachi、Radmin VPN 或 ZeroTier，并输入程序显示的 IP。
+房主可能需要在 Windows 防火墙中允许本游戏（UDP 端口 %d）。"
+SALAS ONLINE,ONLINE ROOMS,ONLINE-RÄUME,SALAS EN LÍNEA,ОНЛАЙН-КОМНАТЫ,在线房间
+O lobby online não está disponível nesta cópia do jogo. Use a sala por IP.,The online lobby is not available in this copy of the game. Use a room by IP.,Die Online-Lobby ist in dieser Kopie des Spiels nicht verfügbar. Nutze einen Raum per IP.,El lobby en línea no está disponible en esta copia del juego. Usa la sala por IP.,Онлайн-лобби недоступно в этой копии игры. Используйте комнату по IP.,此版本游戏不支持在线大厅，请使用 IP 房间。
+"Pela internet, sem IP nem VPN: crie uma sala ou entre numa da lista.","Over the internet, no IP or VPN needed: create a room or join one from the list.","Übers Internet, ohne IP oder VPN: Erstelle einen Raum oder wähle einen aus der Liste.","Por internet, sin IP ni VPN: crea una sala o entra en una de la lista.","По интернету, без IP и VPN: создайте комнату или выберите из списка.",通过互联网，无需 IP 或 VPN：创建房间或从列表中加入。
+Criar sala online,Create online room,Online-Raum erstellen,Crear sala en línea,Создать комнату,创建在线房间
+Atualizar lista,Refresh list,Aktualisieren,Actualizar lista,Обновить,刷新列表
+Nenhuma sala aberta agora. Crie a sua!,No open rooms right now. Create your own!,Gerade keine offenen Räume. Erstelle deinen eigenen!,No hay salas abiertas ahora. ¡Crea la tuya!,Сейчас нет открытых комнат. Создайте свою!,目前没有开放的房间，创建一个吧！
+Sala de %s,%s's room,Raum von %s,Sala de %s,Комната: %s,%s 的房间
+correndo,racing,im Rennen,en carrera,идёт гонка,比赛中
+Sair da sala,Leave room,Raum verlassen,Salir de la sala,Покинуть комнату,离开房间
+CORRIDA,RACE,RENNEN,CARRERA,ГОНКА,比赛
+Karts da IA,AI karts,KI-Karts,Karts de la IA,Карты ИИ,电脑车手
+Aguardando o anfitrião largar…,Waiting for the host to start…,Warte auf den Start durch den Gastgeber…,Esperando a que el anfitrión inicie…,"Ждём, пока хост начнёт гонку…",等待房主发车…
+Falando com a Epic…,Contacting Epic…,Verbinde mit Epic…,Contactando con Epic…,Связь с Epic…,正在连接 Epic…
+Conectando…,Connecting…,Verbinde…,Conectando…,Подключение…,连接中…
+PILOTOS  %d/%d,DRIVERS  %d/%d,FAHRER  %d/%d,PILOTOS  %d/%d,ГОНЩИКИ  %d/%d,车手  %d/%d
+(anfitrião),(host),(Gastgeber),(anfitrión),(хост),（房主）
+"Seu IP para os amigos:
+%s  (porta %d)","Your IP for friends:
+%s  (port %d)","Deine IP für Freunde:
+%s  (Port %d)","Tu IP para los amigos:
+%s  (puerto %d)","Ваш IP для друзей:
+%s  (порт %d)","供好友使用的 IP：
+%s（端口 %d）"
+não encontrado,not found,nicht gefunden,no encontrada,не найден,未找到
+"Sala online: seus amigos a encontram em Salas online, no menu Multijogador.",Online room: friends can find it under Online rooms in the Multiplayer menu.,Online-Raum: Deine Freunde finden ihn unter Online-Räume im Mehrspieler-Menü.,"Sala en línea: tus amigos la encuentran en Salas en línea, en el menú Multijugador.",Онлайн-комната: друзья найдут её в разделе «Онлайн-комнаты» меню «Мультиплеер».,在线房间：好友可在多人游戏菜单的“在线房间”中找到它。
+Não foi possível conectar. Confira o IP e se a sala está aberta.,Could not connect. Check the IP and that the room is open.,Verbindung fehlgeschlagen. Prüfe die IP und ob der Raum offen ist.,No se pudo conectar. Comprueba la IP y que la sala esté abierta.,Не удалось подключиться. Проверьте IP и открыта ли комната.,无法连接。请检查 IP 以及房间是否开放。
+Não foi possível abrir a porta %d (%s). Outro programa pode estar usando.,Could not open port %d (%s). Another program may be using it.,Port %d konnte nicht geöffnet werden (%s). Vielleicht nutzt ihn ein anderes Programm.,No se pudo abrir el puerto %d (%s). Puede que otro programa lo esté usando.,"Не удалось открыть порт %d (%s). Возможно, его использует другая программа.",无法打开端口 %d（%s）。可能被其他程序占用。
+A sala não respondeu. Tente de novo ou peça para quem hospeda recriar a sala.,The room did not respond. Try again or ask the host to recreate it.,"Der Raum hat nicht geantwortet. Versuche es erneut oder bitte den Gastgeber, ihn neu zu erstellen.",La sala no respondió. Inténtalo de nuevo o pide al anfitrión que la vuelva a crear.,Комната не отвечает. Попробуйте ещё раз или попросите хоста создать её заново.,房间没有响应。请重试或让房主重新创建房间。
+Digite o IP de quem criou a sala.,Enter the IP of whoever created the room.,Gib die IP des Gastgebers ein.,Escribe la IP de quien creó la sala.,Введите IP создателя комнаты.,请输入房主的 IP。
+Endereço inválido (%s).,Invalid address (%s).,Ungültige Adresse (%s).,Dirección no válida (%s).,Неверный адрес (%s).,地址无效（%s）。
+"A sala não respondeu. Confira o IP, a porta %d e o firewall de quem hospeda.","The room did not respond. Check the IP, port %d and the host's firewall.","Der Raum hat nicht geantwortet. Prüfe IP, Port %d und die Firewall des Gastgebers.","La sala no respondió. Comprueba la IP, el puerto %d y el firewall del anfitrión.","Комната не отвечает. Проверьте IP, порт %d и брандмауэр хоста.",房间没有响应。请检查 IP、端口 %d 和房主的防火墙。
+Versões diferentes: atualize o jogo para a mesma versão da sala.,Different versions: update the game to match the room's version.,Unterschiedliche Versionen: Aktualisiere das Spiel auf die Version des Raums.,Versiones distintas: actualiza el juego a la misma versión de la sala.,Разные версии: обновите игру до версии комнаты.,版本不同：请将游戏更新到与房间相同的版本。
+A corrida já começou. Tente de novo quando a sala voltar ao lobby.,The race has already started. Try again when the room is back in the lobby.,"Das Rennen läuft schon. Versuche es erneut, wenn der Raum wieder in der Lobby ist.",La carrera ya empezó. Inténtalo cuando la sala vuelva al lobby.,"Гонка уже началась. Попробуйте, когда комната вернётся в лобби.",比赛已经开始。请等房间回到大厅后再试。
+A sala está cheia.,The room is full.,Der Raum ist voll.,La sala está llena.,Комната заполнена.,房间已满。
+Quem hospedava saiu ou a conexão caiu.,The host left or the connection was lost.,Der Gastgeber ist weg oder die Verbindung wurde getrennt.,El anfitrión salió o se perdió la conexión.,Хост вышел или соединение прервано.,房主已离开或连接中断。
+Chaves da Epic não encontradas (secrets/eos.cfg).,Epic keys not found (secrets/eos.cfg).,Epic-Schlüssel nicht gefunden (secrets/eos.cfg).,No se encontraron las claves de Epic (secrets/eos.cfg).,Ключи Epic не найдены (secrets/eos.cfg).,未找到 Epic 密钥 (secrets/eos.cfg)。
+Não foi possível iniciar os serviços da Epic.,Could not start Epic services.,Die Epic-Dienste konnten nicht gestartet werden.,No se pudieron iniciar los servicios de Epic.,Не удалось запустить службы Epic.,无法启动 Epic 服务。
+Não foi possível entrar nos serviços da Epic. Confira a internet.,Could not sign in to Epic services. Check your internet connection.,Anmeldung bei den Epic-Diensten fehlgeschlagen. Prüfe die Internetverbindung.,No se pudo entrar en los servicios de Epic. Comprueba tu conexión.,Не удалось войти в службы Epic. Проверьте интернет.,无法登录 Epic 服务。请检查网络连接。
+A Epic não conseguiu criar a sala. Tente de novo.,Epic could not create the room. Try again.,Epic konnte den Raum nicht erstellen. Versuche es erneut.,Epic no pudo crear la sala. Inténtalo de nuevo.,Epic не удалось создать комнату. Попробуйте ещё раз.,Epic 无法创建房间，请重试。
+Não foi possível abrir a conexão P2P.,Could not open the P2P connection.,Die P2P-Verbindung konnte nicht geöffnet werden.,No se pudo abrir la conexión P2P.,Не удалось открыть P2P-соединение.,无法建立 P2P 连接。
+Não foi possível buscar as salas.,Could not fetch the rooms.,Die Räume konnten nicht abgerufen werden.,No se pudieron buscar las salas.,Не удалось получить список комнат.,无法获取房间列表。
+A sala fechou ou está cheia.,The room closed or is full.,Der Raum ist geschlossen oder voll.,La sala se cerró o está llena.,Комната закрыта или заполнена.,房间已关闭或已满。
+Não foi possível conectar ao anfitrião.,Could not connect to the host.,Verbindung zum Gastgeber fehlgeschlagen.,No se pudo conectar con el anfitrión.,Не удалось подключиться к хосту.,无法连接到房主。
+CARREIRA,CAREER,KARRIERE,CARRERA PROFESIONAL,КАРЬЕРА,生涯模式
+"Circuito Codeplay: quatro copas, uma temporada.","Codeplay Circuit: four cups, one season.","Codeplay-Circuit: vier Cups, eine Saison.","Circuito Codeplay: cuatro copas, una temporada.","Серия Codeplay: четыре кубка, один сезон.",Codeplay 巡回赛：四个杯赛，一个赛季。
+"Termine no pódio para ganhar um troféu, liberar a próxima copa e desbloquear peças.","Finish on the podium to win a trophy, open the next cup and unlock parts.","Fahre aufs Podium: Pokal gewinnen, nächsten Cup und neue Teile freischalten.","Termina en el podio para ganar un trofeo, abrir la próxima copa y desbloquear piezas.","Финишируйте на подиуме: получите трофей, новый кубок и детали.",登上领奖台即可赢得奖杯、开启下一杯赛并解锁部件。
+Desafios,Challenges,Aufgaben,Desafíos,Испытания,挑战
+História,Story,Geschichte,Historia,История,剧情
+Fechar,Close,Schließen,Cerrar,Закрыть,关闭
+DESAFIOS,CHALLENGES,AUFGABEN,DESAFÍOS,ИСПЫТАНИЯ,挑战
+HISTÓRIA,STORY,GESCHICHTE,HISTORIA,ИСТОРИЯ,剧情
+Valem na corrida rápida e na carreira. Vitória e pódio pedem ao menos %d adversários.,Available in quick race and career. Wins and podiums need at least %d opponents.,Gelten im schnellen Rennen und in der Karriere. Sieg und Podium brauchen mindestens %d Gegner.,Valen en carrera rápida y en la carrera profesional. Victoria y podio exigen al menos %d rivales.,Доступны в быстрой гонке и карьере. Для победы и подиума нужно соперников: минимум %d.,快速比赛和生涯模式中均有效。胜利和领奖台要求至少 %d 名对手。
+Feito: %s,Done: %s,Geschafft: %s,Hecho: %s,Готово: %s,已完成：%s
+Rival: %s,Rival: %s,Rivale: %s,Rival: %s,Соперник: %s,劲敌：%s
+Recompensas:,Rewards:,Belohnungen:,Recompensas:,Награды:,奖励：
+Disputar,Compete,Antreten,Competir,Участвовать,参赛
+Ouro,Gold,Gold,Oro,Золото,金
+Prata,Silver,Silber,Plata,Серебро,银
+Bronze,Bronze,Bronze,Bronce,Бронза,铜
+Bloqueada — ganhe um troféu na %s para liberar.,Locked — win a trophy in the %s to unlock it.,Gesperrt — gewinne einen Pokal im %s.,Bloqueada: gana un trofeo en la %s para abrirla.,Закрыто — выиграйте трофей (%s).,未解锁：在%s中赢得奖杯即可开启。
+Cor %s,%s color,Farbe %s,Color %s,Цвет: %s,颜色：%s
+Carroceria,Body,Karosserie,Carrocería,Кузов,车身
+Rodas,Wheels,Räder,Ruedas,Колёса,车轮
+Aerofólio,Spoiler,Spoiler,Alerón,Спойлер,尾翼
+Só no volante,Pure driving,Nur am Lenkrad,Solo al volante,Только руль,纯靠车技
+Vença sem usar nenhum item.,Win without using any items.,"Gewinne, ohne Items zu benutzen.",Gana sin usar ningún objeto.,"Победите, не используя предметы.",不使用任何道具获胜。
+Intocável,Untouchable,Unantastbar,Intocable,Неприкасаемый,毫发无损
+Vença sem rodar com nenhum item.,Win without being spun out by an item.,"Gewinne, ohne durch ein Item ins Schleudern zu geraten.",Gana sin que ningún objeto te haga trompear.,"Победите, ни разу не закрутившись от предмета.",不被任何道具击中打转并获胜。
+Pneus secos,Dry tires,Trockene Reifen,Neumáticos secos,Сухие шины,干爽轮胎
+Suba ao pódio sem derrapar em nenhuma mancha.,Reach the podium without slipping on any puddle.,"Fahre aufs Podium, ohne in einer Pfütze auszurutschen.",Sube al podio sin patinar en ningún charco.,"Попадите на подиум, не поскользнувшись ни на одной луже.",登上领奖台，且不在任何水渍上打滑。
+Mestre do drift,Drift master,Driftmeister,Maestro del derrape,Мастер дрифта,漂移大师
+Chegue 5 vezes ao drift roxo na mesma corrida.,Reach purple drift 5 times in one race.,Erreiche in einem Rennen 5-mal den lila Drift.,Llega 5 veces al derrape morado en una misma carrera.,Доведите дрифт до фиолетового 5 раз за гонку.,在一场比赛中 5 次达到紫色漂移。
+Mira certa,Sharpshooter,Scharfschütze,Buena puntería,Меткий стрелок,神射手
+Acerte 5 adversários na mesma corrida.,Hit 5 opponents in one race.,Triff in einem Rennen 5 Gegner.,Acierta a 5 rivales en una misma carrera.,Попадите в 5 соперников за гонку.,在一场比赛中击中 5 名对手。
+Na cola,Tailgater,Im Windschatten,Pegado atrás,На хвосте,紧追不舍
+Pegue o vácuo 6 vezes na mesma corrida.,Catch the slipstream 6 times in one race.,Nutze in einem Rennen 6-mal den Windschatten.,Aprovecha el rebufo 6 veces en una misma carrera.,Поймайте воздушный мешок 6 раз за гонку.,在一场比赛中 6 次利用尾流。
+Outro lado do espelho,Through the looking glass,Hinter dem Spiegel,Al otro lado del espejo,По ту сторону зеркала,镜子的另一边
+Vença numa pista espelhada.,Win on a mirrored track.,Gewinne auf einer gespiegelten Strecke.,Gana en una pista en espejo.,Победите на зеркальной трассе.,在镜像赛道上获胜。
+Caça-fantasma,Ghost hunter,Geisterjäger,Cazafantasmas,Охотник за призраками,幽灵猎手
+"No contra o relógio, bata um recorde de outra corrida.","In time trial, beat a record from an earlier run.",Schlage im Zeitfahren einen Rekord aus einem früheren Rennen.,"En contrarreloj, bate un récord de otra carrera.",В гонке на время побейте рекорд прошлого заезда.,在计时赛中打破以往的纪录。
+ganhe um troféu na %s,win a trophy in the %s,gewinne einen Pokal im %s,gana un trofeo en la %s,выиграйте трофей (%s),在%s中赢得奖杯
+complete o desafio “%s”,complete the “%s” challenge,schaffe die Aufgabe „%s“,completa el desafío “%s”,пройдите испытание «%s»,完成挑战“%s”
+CAMPEÃO! Troféu de ouro,CHAMPION! Gold trophy,CHAMPION! Goldpokal,¡CAMPEÓN! Trofeo de oro,ЧЕМПИОН! Золотой трофей,冠军！金奖杯
+2º lugar — Troféu de prata,2nd place — Silver trophy,2. Platz — Silberpokal,2.º lugar: trofeo de plata,2-е место — серебряный трофей,第 2 名 — 银奖杯
+3º lugar — Troféu de bronze,3rd place — Bronze trophy,3. Platz — Bronzepokal,3.º lugar: trofeo de bronce,3-е место — бронзовый трофей,第 3 名 — 铜奖杯
+%dº lugar — sem troféu desta vez,Finished #%d — no trophy this time,%d. Platz — diesmal kein Pokal,%d.º lugar: sin trofeo esta vez,%d-е место — на этот раз без трофея,第 %d 名 — 这次没有奖杯
+CLASSIFICAÇÃO FINAL,FINAL STANDINGS,ENDSTAND,CLASIFICACIÓN FINAL,ИТОГОВАЯ ТАБЛИЦА,最终排名
+%d pts,%d pts,%d Pkt.,%d pts,%d очк.,%d 分
+NOVAS PEÇAS NA GARAGEM: %s,NEW PARTS IN THE GARAGE: %s,NEUE TEILE IN DER GARAGE: %s,PIEZAS NUEVAS EN EL GARAJE: %s,НОВЫЕ ДЕТАЛИ В ГАРАЖЕ: %s,车库新部件：%s
+%s liberada!,%s unlocked!,%s freigeschaltet!,¡%s desbloqueada!,Открыто: %s!,%s已解锁！
+Só o ouro fecha a temporada. Tente de novo para ver o final.,Only gold completes the season. Try again to see the ending.,"Nur Gold beendet die Saison. Versuche es noch einmal, um das Ende zu sehen.",Solo el oro cierra la temporada. Inténtalo de nuevo para ver el final.,"Сезон завершает только золото. Попробуйте ещё раз, чтобы увидеть финал.",只有金奖杯才能结束赛季。再试一次，观看结局。
+Continuar,Continue,Weiter,Continuar,Продолжить,继续
+Ir para a garagem,Go to the garage,Zur Garage,Ir al garaje,В гараж,前往车库
+GARAGEM,GARAGE,GARAGE,GARAJE,ГАРАЖ,车库
+Seu estilo. Sua máquina. Sua próxima vitória.,Your style. Your machine. Your next win.,Dein Stil. Deine Maschine. Dein nächster Sieg.,Tu estilo. Tu máquina. Tu próxima victoria.,Твой стиль. Твоя машина. Твоя следующая победа.,你的风格，你的座驾，你的下一场胜利。
+Piloto,Driver,Fahrer,Piloto,Гонщик,车手
+ATRIBUTOS,STATS,WERTE,ATRIBUTOS,ХАРАКТЕРИСТИКИ,属性
+Velocidade,Speed,Tempo,Velocidad,Скорость,速度
+Aceleração,Acceleration,Beschleun.,Aceleración,Ускорение,加速
+Controle,Handling,Handling,Manejo,Управление,操控
+Aleatório,Random,Zufall,Aleatorio,Рандом,随机
+Salvar e voltar,Save and go back,Speichern und zurück,Guardar y volver,Сохранить и выйти,保存并返回
+Analógico direito gira o kart,The right stick rotates the kart,Rechter Stick dreht das Kart,El stick derecho gira el kart,Правый стик вращает карт,右摇杆旋转卡丁车
+Arraste na tela para girar o kart,Drag the screen to rotate the kart,"Wische, um das Kart zu drehen",Arrastra en la pantalla para girar el kart,"Проведите по экрану, чтобы повернуть карт",拖动屏幕旋转卡丁车
+Arraste com o mouse para girar o kart,Drag with the mouse to rotate the kart,"Ziehe mit der Maus, um das Kart zu drehen",Arrastra con el ratón para girar el kart,"Тяните мышью, чтобы повернуть карт",拖动鼠标旋转卡丁车
+Peça anterior,Previous part,Vorheriges Teil,Pieza anterior,Предыдущая деталь,上一个部件
+Próxima peça,Next part,Nächstes Teil,Pieza siguiente,Следующая деталь,下一个部件
+BLOQUEADA — %s,LOCKED — %s,GESPERRT — %s,BLOQUEADO: %s,ЗАКРЫТО — %s,未解锁 — %s
+BLOQUEADO — %s. Só peças liberadas são salvas.,LOCKED — %s. Only unlocked parts are saved.,GESPERRT — %s. Nur freigeschaltete Teile werden gespeichert.,BLOQUEADO: %s. Solo se guardan las piezas desbloqueadas.,ЗАКРЫТО — %s. Сохраняются только открытые детали.,未解锁 — %s。只会保存已解锁的部件。
+(bloq.),(locked),(gesperrt),(bloq.),(закр.),（未解锁）
+Kart de corrida clássico. Equilibrado em tudo.,Classic racing kart. Balanced in everything.,Klassisches Rennkart. In allem ausgewogen.,Kart de carreras clásico. Equilibrado en todo.,Классический гоночный карт. Сбалансирован во всём.,经典竞速卡丁车，各方面均衡。
+"Rali off-road. Pesado, robusto e ótimo na terra.","Off-road rally. Heavy, tough and great on dirt.","Offroad-Rallye. Schwer, robust und stark auf Schotter.","Rally todoterreno. Pesado, robusto y excelente en tierra.","Внедорожное ралли. Тяжёлый, крепкий и отличный на грунте.",越野拉力车，沉重坚固，擅长泥地。
+"Protótipo futurista. Muito veloz, mas leve.","Futuristic prototype. Very fast, but light.","Futuristischer Prototyp. Sehr schnell, aber leicht.","Prototipo futurista. Muy veloz, pero ligero.","Футуристический прототип. Очень быстрый, но лёгкий.",未来原型车，速度极快但车身轻。
+Hot-rod retrô com motor cromado. Arranca como um foguete.,Retro hot rod with a chrome engine. Takes off like a rocket.,Retro-Hot-Rod mit Chrommotor. Startet wie eine Rakete.,Hot rod retro con motor cromado. Arranca como un cohete.,Ретро-хот-род с хромированным мотором. Стартует как ракета.,复古改装车，镀铬引擎，起步如火箭。
+Caçador angular. Curvas na ponta da faca.,Angular hunter. Razor-sharp cornering.,Kantiger Jäger. Messerscharf in den Kurven.,Cazador angular. Curvas al filo de la navaja.,Угловатый охотник. Входит в повороты как нож.,棱角分明的猎手，过弯锋利如刀。
+Monstro blindado. Ninguém tira você da pista.,Armored monster. Nobody pushes you off the track.,Gepanzertes Monster. Niemand drängt dich von der Strecke.,Monstruo blindado. Nadie te saca de la pista.,Бронированный монстр. Никто не вытолкнет вас с трассы.,装甲巨兽，没人能把你挤出赛道。
+Titã,Titan,Titan,Titán,Титан,泰坦
+Slick Clássico,Classic Slick,Classic Slick,Slick Clásico,Классик-слик,经典光头胎
+Cravo Off-road,Off-road Stud,Offroad-Stollen,Taco Off-road,Внедорожные,越野胎
+Turbina,Turbine,Turbine,Turbina,Турбина,涡轮
+Raio Retrô,Retro Spoke,Retro-Speiche,Radio Retro,Ретро-спицы,复古辐条
+Neon,Neon,Neon,Neón,Неон,霓虹
+Estrela,Star,Stern,Estrella,Звезда,星形
+Nenhum,None,Keiner,Ninguno,Нет,无
+Asa Clássica,Classic Wing,Classic-Flügel,Ala Clásica,Классическое,经典尾翼
+Asa Dupla,Twin Wing,Doppelflügel,Ala Doble,Двойное,双层尾翼
+Barbatana,Fin,Finne,Aleta,Плавник,鱼鳍
+Rabo de Pato,Ducktail,Entenbürzel,Cola de Pato,Утиный хвост,鸭尾
+Halo,Halo,Halo,Halo,Гало,光环
+Foguetes,Rockets,Raketen,Cohetes,Ракеты,火箭
+Champanhe,Champagne,Champagner,Champán,Шампань,香槟
+Menta,Mint,Minze,Menta,Мята,薄荷
+Petróleo,Petrol,Petrol,Petróleo,Петроль,石油蓝
+Coral,Coral,Koralle,Coral,Коралл,珊瑚
+Lavanda,Lavender,Lavendel,Lavanda,Лаванда,薰衣草
+Vinho,Wine,Weinrot,Vino,Винный,酒红
+OPA!,OOPS!,HOPPLA!,¡UY!,ОЙ!,哎呀！
+DEFENDEU!,BLOCKED!,ABGEWEHRT!,¡BLOQUEADO!,БЛОК!,挡住了！
+VÁCUO!,SLIPSTREAM!,WINDSCHATTEN!,¡REBUFO!,ВОЗД. МЕШОК!,尾流！
+NOVO RECORDE!,NEW RECORD!,NEUER REKORD!,¡NUEVO RÉCORD!,НОВЫЙ РЕКОРД!,新纪录！
+ACERTOU!,HIT!,TREFFER!,¡LE DISTE!,ПОПАЛ!,命中！
+Seu item equipado,Your current item,Dein aktuelles Item,Tu objeto actual,Ваш предмет,当前道具
+DRIFT,DRIFT,DRIFT,DERRAPE,ДРИФТ,漂移
+%s · Corrida %d/%d · %s,%s · Race %d/%d · %s,%s · Rennen %d/%d · %s,%s · Carrera %d/%d · %s,%s · Гонка %d/%d · %s,%s · 第 %d/%d 场 · %s
+RECORDE %s,RECORD %s,REKORD %s,RÉCORD %s,РЕКОРД %s,纪录 %s
+%dº,%d,%d.,%dº,%d,%d
+VOLTA %d/%d,LAP %d/%d,RUNDE %d/%d,VUELTA %d/%d,КРУГ %d/%d,圈 %d/%d
+volta %d/%d…,lap %d/%d…,Runde %d/%d…,vuelta %d/%d…,круг %d/%d…,第 %d/%d 圈…
+CONTRA-MÃO!,WRONG WAY!,FALSCHE RICHTUNG!,¡SENTIDO CONTRARIO!,НЕ ТУДА!,逆行！
+%s acelerar · %s frear · %s virar · %s drift · %s item · %s olhar atrás · %s reaparecer · %s pausa,%s accelerate · %s brake · %s steer · %s drift · %s item · %s look back · %s respawn · %s pause,%s Gas · %s Bremse · %s lenken · %s Drift · %s Item · %s zurückblicken · %s zurücksetzen · %s Pause,%s acelerar · %s frenar · %s girar · %s derrape · %s objeto · %s mirar atrás · %s reaparecer · %s pausa,%s газ · %s тормоз · %s руль · %s дрифт · %s предмет · %s назад · %s возврат · %s пауза,%s 加速 · %s 刹车 · %s 转向 · %s 漂移 · %s 道具 · %s 向后看 · %s 重置 · %s 暂停
+VAI!,GO!,LOS!,¡YA!,ВПЕРЁД!,出发！
+VOLTA FINAL!,FINAL LAP!,LETZTE RUNDE!,¡ÚLTIMA VUELTA!,ПОСЛЕДНИЙ КРУГ!,最后一圈！
+VOLTA %d,LAP %d,RUNDE %d,VUELTA %d,КРУГ %d,第 %d 圈
+VOLTA %s,LAP %s,RUNDE %s,VUELTA %s,КРУГ %s,单圈 %s
+MELHOR VOLTA %s,BEST LAP %s,BESTE RUNDE %s,MEJOR VUELTA %s,ЛУЧШИЙ КРУГ %s,最快圈 %s
+PAUSA,PAUSED,PAUSE,PAUSA,ПАУЗА,暂停
+Abandonar copa,Quit cup,Cup verlassen,Abandonar copa,Покинуть кубок,退出杯赛
+Menu principal,Main menu,Hauptmenü,Menú principal,Главное меню,主菜单
+Reiniciar corrida,Restart race,Rennen neu starten,Reiniciar carrera,Начать заново,重新开始
+Sair da partida,Leave race,Rennen verlassen,Salir de la partida,Покинуть гонку,离开比赛
+FIM DE PROVA!,FINISH!,ZIEL!,¡FIN DE CARRERA!,ФИНИШ!,完赛！
+Você chegou em %dº  ·  %s,You finished #%d  ·  %s,Du wurdest %d.  ·  %s,Llegaste en el puesto %d  ·  %s,Ваше место: %d  ·  %s,你获得第 %d 名  ·  %s
+Aguardando os outros pilotos cruzarem a linha…,Waiting for the other drivers to cross the line…,"Warte, bis die anderen Fahrer im Ziel sind…",Esperando a que los demás pilotos crucen la meta…,"Ждём, пока финишируют остальные…",等待其他车手冲线…
+Pular,Skip,Überspringen,Saltar,Пропустить,跳过
+Tempo,Time,Zeit,Tiempo,Время,时间
+%dº LUGAR!,FINISHED #%d!,PLATZ %d!,¡PUESTO %d!,МЕСТО: %d!,第 %d 名！
+RESULTADO,RESULTS,ERGEBNIS,RESULTADO,РЕЗУЛЬТАТ,比赛结果
+Melhor volta,Best lap,Beste Runde,Mejor vuelta,Лучший круг,最快圈
+Pts,Pts,Pkt.,Pts,Очки,积分
+Classificação após %d/%d,Standings after %d/%d,Stand nach %d/%d,Clasificación tras %d/%d,Таблица после %d/%d,第 %d/%d 场后排名
+DESAFIO “%s”: %s liberado na garagem!,CHALLENGE “%s”: %s unlocked in the garage!,AUFGABE „%s“: %s in der Garage freigeschaltet!,DESAFÍO “%s”: ¡%s desbloqueado en el garaje!,ИСПЫТАНИЕ «%s»: %s — открыто в гараже!,挑战“%s”：%s 已在车库解锁！
+Voltar à sala,Back to room,Zurück zum Raum,Volver a la sala,Вернуться в комнату,返回房间
+Aguardando o anfitrião voltar à sala…,Waiting for the host to return to the room…,"Warte, bis der Gastgeber in den Raum zurückkehrt…",Esperando a que el anfitrión vuelva a la sala…,"Ждём, пока хост вернётся в комнату…",等待房主返回房间…
+Resultado da copa,Cup results,Cup-Ergebnis,Resultado de la copa,Итоги кубка,杯赛结果
+Próxima corrida,Next race,Nächstes Rennen,Próxima carrera,Следующая гонка,下一场比赛
+Correr de novo,Race again,Nochmal fahren,Correr de nuevo,Ещё раз,再跑一次
+Menu,Menu,Menü,Menú,Меню,菜单
+PRÓXIMA PISTA,NEXT TRACK,NÄCHSTE STRECKE,PRÓXIMA PISTA,СЛЕДУЮЩАЯ ТРАССА,下一条赛道
+Preparando a pista…,Preparing the track…,Strecke wird vorbereitet…,Preparando la pista…,Готовим трассу…,正在准备赛道…
+ACELERA,GAS,GAS,ACELERA,ГАЗ,加速
+FREIO,BRAKE,BREMSE,FRENO,ТОРМОЗ,刹车
+ITEM,ITEM,ITEM,OBJETO,ПРЕДМЕТ,道具
+%s avança   %s pula,%s next   %s skip,%s weiter   %s überspringen,%s avanza   %s salta,%s далее   %s пропустить,%s 继续   %s 跳过
+Toque para avançar,Tap to continue,"Tippen, um fortzufahren",Toca para avanzar,"Коснитесь, чтобы продолжить",点击继续
+Clique ou Enter para avançar   Esc para pular,Click or Enter to continue   Esc to skip,Klick oder Enter: weiter   Esc: überspringen,Clic o Enter para avanzar   Esc para saltar,Клик или Enter — далее   Esc — пропустить,点击或按 Enter 继续   按 Esc 跳过
+Dona Lúcia,Dona Lúcia,Dona Lúcia,Doña Lúcia,Дона Лусия,露西亚大姐
+Prólogo: o convite,Prologue: the invitation,Prolog: die Einladung,Prólogo: la invitación,Пролог: приглашение,序章：邀请
+PRÓLOGO,PROLOGUE,PROLOG,PRÓLOGO,ПРОЛОГ,序章
+O convite,The invitation,Die Einladung,La invitación,Приглашение,邀请
+Uma oficina de kart no interior. Domingo à noite.,A small-town kart workshop. Sunday night.,Eine Kart-Werkstatt auf dem Land. Sonntagabend.,Un taller de karts en un pueblo del interior. Domingo por la noche.,Картинг-мастерская в глубинке. Воскресный вечер.,小镇上的一间卡丁车工坊。周日夜晚。
+Esse Vortex foi meu. Parei de correr porque nunca tive patrocínio.,This Vortex was mine. I quit racing because I never had a sponsor.,"Dieser Vortex war meiner. Ich habe aufgehört, weil ich nie einen Sponsor hatte.",Este Vortex fue mío. Dejé de correr porque nunca tuve patrocinio.,Этот Vortex был моим. Я бросила гонки: спонсора так и не нашлось.,这辆 Vortex 曾经是我的。我没再比赛，因为一直没有赞助。
+Ficou vinte anos debaixo dessa lona. Hoje ele volta para a pista.,It spent twenty years under this tarp. Today it goes back to the track.,Zwanzig Jahre lag er unter dieser Plane. Heute kehrt er auf die Strecke zurück.,Pasó veinte años bajo esta lona. Hoy vuelve a la pista.,Двадцать лет он стоял под этим брезентом. Сегодня он возвращается на трассу.,它在这块篷布下躺了二十年。今天，它要重返赛道。
+Chegou um convite do Circuito Codeplay. Um piloto se machucou e sobrou uma vaga.,An invitation came from the Codeplay Circuit. A driver got hurt and there's an open seat.,"Eine Einladung vom Codeplay-Circuit ist da. Ein Fahrer hat sich verletzt, ein Platz ist frei.",Llegó una invitación del Circuito Codeplay. Un piloto se lesionó y quedó una plaza libre.,"Пришло приглашение от серии Codeplay. Один гонщик получил травму, и освободилось место.",Codeplay 巡回赛发来了邀请。有位车手受伤，空出了一个名额。
+"Quatro copas pelo mundo, contra as melhores equipes. E a vaga é sua.","Four cups around the world, against the best teams. And the seat is yours.","Vier Cups rund um die Welt, gegen die besten Teams. Und der Platz gehört dir.","Cuatro copas por el mundo, contra los mejores equipos. Y la plaza es tuya.",Четыре кубка по всему миру против лучших команд. И место — твоё.,四个杯赛，遍布世界，对手都是顶尖车队。这个名额是你的。
+Eu cuido do kart. Você cuida da pista.,I'll take care of the kart. You take care of the track.,Ich kümmere mich ums Kart. Du dich um die Strecke.,"Yo me ocupo del kart. Tú, de la pista.",Карт — моя забота. Трасса — твоя.,卡丁车交给我，赛道交给你。
+"Regra da casa: terminou no pódio, a gente segue para a próxima copa.",House rule: finish on the podium and we move on to the next cup.,"Hausregel: Wer aufs Podium fährt, zieht in den nächsten Cup ein.","Regla de la casa: si terminas en el podio, seguimos a la próxima copa.",Правило мастерской: подиум — и едем на следующий кубок.,老规矩：登上领奖台，我们就去下一个杯赛。
+Primeira parada: Copa Brisa.,First stop: the Breeze Cup.,Erster Halt: Brisen-Cup.,Primera parada: Copa Brisa.,Первая остановка: Кубок Бриза.,第一站：微风杯。
+Copa Brisa: primeira etapa,Breeze Cup: first round,Brisen-Cup: erste Etappe,Copa Brisa: primera etapa,Кубок Бриза: первый этап,微风杯：第一站
+COPA BRISA,BREEZE CUP,BRISEN-CUP,COPA BRISA,КУБОК БРИЗА,微风杯
+Primeira etapa,First round,Erste Etappe,Primera etapa,Первый этап,第一站
+"Vale do Pôr do Sol, Dunas Douradas, Praia Coqueiral e Bosque Outonal.","Sunset Valley, Golden Dunes, Coconut Beach and Autumn Woods.","Tal der Abendsonne, Goldene Dünen, Kokosstrand und Herbstwald.","Valle del Ocaso, Dunas Doradas, Playa Cocotal y Bosque Otoñal.","Долина заката, Золотые дюны, Кокосовый пляж и Осенний лес.",落日山谷、黄金沙丘、椰林海滩和秋日林地。
+Você é da oficina da Lúcia? Que fofo. Eu sou a Nina Turbo.,You're from Lúcia's workshop? How cute. I'm Nina Turbo.,Du kommst aus Lúcias Werkstatt? Wie süß. Ich bin Nina Turbo.,¿Eres del taller de Lúcia? Qué tierno. Soy Nina Turbo.,Ты из мастерской Лусии? Как мило. Я Nina Turbo.,你是露西亚工坊的？真可爱。我是 Nina Turbo。
+Essa copa é minha desde o kart mirim. Vai se acostumando com a minha traseira.,This cup has been mine since junior karting. Get used to the view of my rear bumper.,Dieser Cup gehört mir seit den Junioren. Gewöhn dich an den Anblick meiner Heckstoßstange.,Esta copa es mía desde el karting infantil. Ve acostumbrándote a ver mi parachoques trasero.,Этот кубок мой ещё с детского картинга. Привыкай к виду моего заднего бампера.,从少年卡丁车时代起，这个杯赛就是我的。习惯看我的车尾吧。
+Copa Brisa: o pódio,Breeze Cup: the podium,Brisen-Cup: das Podium,Copa Brisa: el podio,Кубок Бриза: подиум,微风杯：领奖台
+"Tá bom, você anda. Admito.","Okay, you can drive. I admit it.","Na gut, du kannst fahren. Ich geb's zu.","Está bien, sabes correr. Lo admito.","Ладно, ездить ты умеешь. Признаю.",好吧，你确实会开。我承认。
+Duas marcas ligaram querendo patrocinar. Tem peça nova esperando na garagem.,Two brands called wanting to sponsor us. New parts are waiting in the garage.,Zwei Marken haben angerufen und wollen uns sponsern. In der Garage warten neue Teile.,Llamaron dos marcas que quieren patrocinarnos. Hay piezas nuevas esperando en el garaje.,"Позвонили два бренда, хотят стать спонсорами. В гараже ждут новые детали.",有两个品牌打来电话想赞助我们。车库里有新部件等着你。
+Na Copa Trovão é outra conversa. Cuidado com o Rex Pistão.,The Thunder Cup is another story. Watch out for Rex Pistão.,Der Donner-Cup ist eine andere Nummer. Nimm dich vor Rex Pistão in Acht.,La Copa Trueno es otra historia. Cuidado con Rex Pistão.,Кубок Грома — совсем другой разговор. Берегись: там Rex Pistão.,雷霆杯可就不一样了。小心 Rex Pistão。
+Copa Trovão: segunda etapa,Thunder Cup: second round,Donner-Cup: zweite Etappe,Copa Trueno: segunda etapa,Кубок Грома: второй этап,雷霆杯：第二站
+COPA TROVÃO,THUNDER CUP,DONNER-CUP,COPA TRUENO,КУБОК ГРОМА,雷霆杯
+Segunda etapa,Second round,Zweite Etappe,Segunda etapa,Второй этап,第二站
+"Pico Nevado, Cânion Vermelho, Avenida Neon e Charneca da Névoa.","Snowy Peak, Red Canyon, Neon Avenue and Misty Moor.","Schneegipfel, Roter Canyon, Neon-Allee und Nebelmoor.","Pico Nevado, Cañón Rojo, Avenida Neón y Páramo Brumoso.","Снежный пик, Красный каньон, Неоновый проспект и Туманная пустошь.",雪峰、红色峡谷、霓虹大道和迷雾荒原。
+Vinte anos de Circuito. Já vi muito estreante chegar empolgado e ir embora na primeira chuva.,Twenty years on the Circuit. I've seen plenty of eager rookies pack up at the first rain.,Zwanzig Jahre im Circuit. Ich habe viele eifrige Neulinge beim ersten Regen verschwinden sehen.,Veinte años en el Circuito. He visto a muchos novatos llegar con ganas e irse con la primera lluvia.,"Двадцать лет в серии. Я видел много новичков, которые сбегали после первого дождя.",我在巡回赛跑了二十年。见过太多新人满腔热情地来，第一场雨就走了。
+Aqui ninguém me passa por fora. Ninguém.,Nobody passes me on the outside here. Nobody.,Hier überholt mich keiner außen. Keiner.,Aquí nadie me pasa por fuera. Nadie.,Здесь никто не обгоняет меня по внешней. Никто.,在这里，没人能从外侧超过我。没有人。
+"Neve, terra, asfalto molhado e neblina. Freia antes e acelera cedo.","Snow, dirt, wet asphalt and fog. Brake early and get back on the gas early.","Schnee, Schotter, nasser Asphalt und Nebel. Brems früh und geh früh wieder aufs Gas.","Nieve, tierra, asfalto mojado y niebla. Frena antes y acelera pronto.","Снег, грунт, мокрый асфальт и туман. Тормози заранее и раньше открывай газ.",雪地、泥地、湿滑路面还有大雾。早点刹车，早点加速。
+Copa Trovão: respeito,Thunder Cup: respect,Donner-Cup: Respekt,Copa Trueno: respeto,Кубок Грома: уважение,雷霆杯：敬意
+Você me passou por dentro na última volta. Limpo. Respeito.,You passed me on the inside on the last lap. Clean. Respect.,Du hast mich in der letzten Runde innen überholt. Sauber. Respekt.,Me pasaste por dentro en la última vuelta. Limpio. Respeto.,Обгон по внутренней на последнем круге. Чисто. Уважаю.,你在最后一圈从内侧超过了我。干净利落。佩服。
+"Na Copa Vulcão o problema não é piloto: é o calor, a areia e o gelo. O kart sofre.","In the Volcano Cup the problem isn't the drivers: it's the heat, the sand and the ice. The kart suffers.","Im Vulkan-Cup sind nicht die Fahrer das Problem, sondern Hitze, Sand und Eis. Das Kart leidet.","En la Copa Volcán el problema no son los pilotos: es el calor, la arena y el hielo. El kart sufre.","В Кубке Вулкана проблема не в гонщиках, а в жаре, песке и льде. Карту приходится туго.",火山杯的难点不是车手，而是高温、沙子和冰。卡丁车可受罪了。
+Copa Vulcão: noite na oficina,Volcano Cup: night in the workshop,Vulkan-Cup: Nacht in der Werkstatt,Copa Volcán: noche en el taller,Кубок Вулкана: ночь в мастерской,火山杯：工坊之夜
+COPA VULCÃO,VOLCANO CUP,VULKAN-CUP,COPA VOLCÁN,КУБОК ВУЛКАНА,火山杯
+Terceira etapa,Third round,Dritte Etappe,Tercera etapa,Третий этап,第三站
+"Cratera Ardente, Oásis Escondido, Ilha dos Ventos e Geleira Cristal.","Blazing Crater, Hidden Oasis, Windy Isle and Crystal Glacier.","Glühender Krater, Verborgene Oase, Insel der Winde und Kristallgletscher.","Cráter Ardiente, Oasis Escondido, Isla de los Vientos y Glaciar Cristal.","Пылающий кратер, Скрытый оазис, Остров ветров и Хрустальный ледник.",炽热火口、隐秘绿洲、风之岛和水晶冰川。
+O motor esquentou demais no treino. Vai ser uma noite longa.,The engine overheated in practice. It's going to be a long night.,Der Motor ist im Training heißgelaufen. Das wird eine lange Nacht.,El motor se recalentó en la práctica. Va a ser una noche larga.,Двигатель перегрелся на тренировке. Ночь будет долгой.,引擎在练习时过热了。今晚要熬夜了。
+Posso ajudar? Sou a Zoe. Vi seus dados: você freia tarde demais nas curvas de areia.,Can I help? I'm Zoe. I saw your data: you brake too late in the sandy corners.,Kann ich helfen? Ich bin Zoe. Ich habe deine Daten gesehen: In Sandkurven bremst du zu spät.,¿Puedo ayudar? Soy Zoe. Vi tus datos: frenas demasiado tarde en las curvas de arena.,Помочь? Я Zoe. Я видела твои данные: на песке ты тормозишь слишком поздно.,需要帮忙吗？我是 Zoe。我看了你的数据：你在沙地弯道刹车太晚了。
+"Entra mais devagar para sair mais rápido. É física, não coragem.","Go in slower to come out faster. It's physics, not courage.","Langsamer rein, schneller raus. Das ist Physik, kein Mut.","Entra más despacio para salir más rápido. Es física, no valentía.","Входи медленнее, чтобы выйти быстрее. Это физика, а не смелость.",入弯慢一点，出弯才更快。这是物理，不是胆量。
+Copa Vulcão: saída de curva,Volcano Cup: corner exit,Vulkan-Cup: Kurvenausgang,Copa Volcán: salida de curva,Кубок Вулкана: выход из поворота,火山杯：出弯
+Viu? Saída de curva é tudo.,See? Corner exit is everything.,Siehst du? Der Kurvenausgang ist alles.,¿Ves? La salida de curva lo es todo.,Видишь? Выход из поворота — это всё.,看到了吧？出弯就是一切。
+Vaga garantida na Copa Lendária. A grande final.,We've got our place in the Legendary Cup. The grand final.,Der Platz im Legenden-Cup ist sicher. Das große Finale.,Plaza asegurada en la Copa Legendaria. La gran final.,Место в Кубке Легенд наше. Большой финал.,传奇杯的名额到手了。那可是总决赛。
+Só tem um problema: a Lia Nitro. Tricampeã. Ela não perde final.,There's just one problem: Lia Nitro. Three-time champion. She doesn't lose finals.,Es gibt nur ein Problem: Lia Nitro. Dreifache Meisterin. Sie verliert keine Finals.,Solo hay un problema: Lia Nitro. Tricampeona. No pierde finales.,Одна проблема: Lia Nitro. Трёхкратная чемпионка. Финалов она не проигрывает.,只有一个问题：Lia Nitro。三届冠军。她从不输决赛。
+Copa Lendária: a grande final,Legendary Cup: the grand final,Legenden-Cup: das große Finale,Copa Legendaria: la gran final,Кубок Легенд: большой финал,传奇杯：总决赛
+COPA LENDÁRIA,LEGENDARY CUP,LEGENDEN-CUP,COPA LEGENDARIA,КУБОК ЛЕГЕНД,传奇杯
+A grande final,The grand final,Das große Finale,La gran final,Большой финал,总决赛
+"Metrópole Noturna, Desfiladeiro do Eco, Floresta Ancestral e Coração do Vulcão.","Night Metropolis, Echo Gorge, Ancient Forest and Heart of the Volcano.","Nachtmetropole, Echoschlucht, Uralter Wald und Herz des Vulkans.","Metrópolis Nocturna, Desfiladero del Eco, Bosque Ancestral y Corazón del Volcán.","Ночной мегаполис, Ущелье эха, Древний лес и Сердце вулкана.",暗夜都市、回声峡谷、远古森林和火山之心。
+Então você é o nome novo do Circuito. Muita gente chega até aqui.,So you're the new name on the Circuit. Plenty of people make it this far.,Du bist also der neue Name im Circuit. Bis hierher schaffen es viele.,Así que eres el nombre nuevo del Circuito. Mucha gente llega hasta aquí.,"Значит, ты — новое имя в серии. До этого места доходят многие.",这么说，你就是巡回赛的新面孔。能走到这里的人很多。
+Ninguém sai com o meu título.,Nobody leaves with my title.,Niemand geht mit meinem Titel nach Hause.,Nadie se va con mi título.,Но с моим титулом не уходит никто.,但没人能带走我的冠军。
+"Quatro corridas, e só o ouro vale o título. Corre como no kartódromo.","Four races, and only gold wins the title. Drive like you do at our home track.","Vier Rennen, und nur Gold bringt den Titel. Fahr wie auf unserer Kartbahn.","Cuatro carreras, y solo el oro vale el título. Corre como en el kartódromo.","Четыре гонки, и титул даёт только золото. Гони как на нашей картинг-трассе.",四场比赛，只有金牌才能夺冠。就像在卡丁车场那样开。
+Fim de temporada,End of the season,Saisonende,Fin de temporada,Конец сезона,赛季终章
+O TÍTULO,THE TITLE,DER TITEL,EL TÍTULO,ТИТУЛ,冠军
+Coração do Vulcão. Última volta da temporada.,Heart of the Volcano. Last lap of the season.,Herz des Vulkans. Letzte Runde der Saison.,Corazón del Volcán. Última vuelta de la temporada.,Сердце вулкана. Последний круг сезона.,火山之心。赛季的最后一圈。
+Bandeira quadriculada. O título do Circuito Codeplay é seu.,Checkered flag. The Codeplay Circuit title is yours.,Zielflagge. Der Titel des Codeplay-Circuits gehört dir.,Bandera a cuadros. El título del Circuito Codeplay es tuyo.,Клетчатый флаг. Титул серии Codeplay — твой.,方格旗挥动。Codeplay 巡回赛的冠军是你的了。
+Bela corrida. Ano que vem eu quero revanche.,Great race. Next year I want a rematch.,Schönes Rennen. Nächstes Jahr will ich Revanche.,Gran carrera. El año que viene quiero la revancha.,Отличная гонка. В следующем году жду реванша.,精彩的比赛。明年我要报仇。
+Vinte anos esperando ver esse Vortex num pódio. Valeu cada noite na oficina.,Twenty years waiting to see this Vortex on a podium. Worth every night in the workshop.,"Zwanzig Jahre habe ich darauf gewartet, diesen Vortex auf dem Podium zu sehen. Jede Nacht in der Werkstatt hat sich gelohnt.",Veinte años esperando ver este Vortex en un podio. Valió la pena cada noche en el taller.,"Двадцать лет я ждала, когда этот Vortex окажется на подиуме. Каждая ночь в мастерской того стоила.",等了二十年，终于看到这辆 Vortex 登上领奖台。工坊里的每一个夜晚都值了。
+"Próxima temporada, a Copa Brisa volta a ser minha!","Next season, the Breeze Cup is mine again!",Nächste Saison gehört der Brisen-Cup wieder mir!,"¡La próxima temporada, la Copa Brisa vuelve a ser mía!",В следующем сезоне Кубок Бриза снова будет моим!,下个赛季，微风杯会重新属于我！
+E na Copa Trovão eu continuo fechando a porta.,"And in the Thunder Cup, I'll keep shutting the door.",Und im Donner-Cup mache ich weiter die Tür zu.,Y en la Copa Trueno yo sigo cerrando la puerta.,А в Кубке Грома я по-прежнему закрываю калитку.,在雷霆杯，我还是会把路封死。
+Já anotei o acerto para o ano que vem.,I've already noted the setup for next year.,Das Setup für nächstes Jahr habe ich schon notiert.,Ya anoté la puesta a punto para el año que viene.,Я уже записала настройки на следующий год.,明年的调校我已经记下来了。
+Fim da temporada. Obrigado por jogar Codeplay in Kart!,End of the season. Thanks for playing Codeplay in Kart!,"Ende der Saison. Danke, dass du Codeplay in Kart gespielt hast!",Fin de la temporada. ¡Gracias por jugar a Codeplay in Kart!,"Конец сезона. Спасибо, что играли в Codeplay in Kart!",赛季结束。感谢游玩 Codeplay in Kart！
+Pintura principal,Main paint,Hauptlack,Pintura principal,Основной цвет,主色
+Pintura secundária,Second paint,Zweitlack,Pintura secund.,Второй цвет,副色
+Detalhes,Details,Details,Detalles,Детали,细节
+Aros,Rims,Felgen,Llantas,Диски,轮圈
+Macacão,Race suit,Rennanzug,Mono,Комбинезон,赛车服
+Capacete,Helmet,Helm,Casco,Шлем,头盔
+Peso,Weight,Gewicht,Peso,Вес,重量
+Off-road,Off-road,Offroad,Todoterreno,Бездорожье,越野
+Botão %s,Button %s,Taste %s,Botón %s,Кнопка %s,按钮 %s
+Eixo %s,Axis %s,Achse %s,Eje %s,Ось %s,轴 %s
+%s %s,%s: %s,%s: %s,%s: %s,%s: %s,%s：%s

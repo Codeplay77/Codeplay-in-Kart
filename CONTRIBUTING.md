@@ -13,6 +13,7 @@ Obrigado por querer ajudar o **Codeplay in Kart**! 🏎️
 - Godot 4.7, GDScript com **tipagem estática** sempre que possível.
 - Tabs para indentação; `snake_case` para funções/variáveis; `PascalCase` para classes.
 - Comentários e textos da interface em **português**; nomes de código podem ser em inglês.
+- Texto novo na interface: adicione a linha com as traduções em `assets/i18n/textos.csv` (a chave é o texto em português), use `tr()` se ele for montado com números ou nomes, e rode `python tools/check_i18n.py`.
 - Comente apenas o que o código não deixa claro: formatos de dados, unidades e o motivo de decisões.
 - Prefira gerar nós em código ou cenas simples — evita conflitos de merge em `.tscn`.
 

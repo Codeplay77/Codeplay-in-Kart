@@ -82,7 +82,7 @@ func _build_out(root: Control) -> void:
 	v.custom_minimum_size = Vector2(660, 0)
 	v.add_theme_constant_override("separation", 12)
 	_out.add_child(v)
-	v.add_child(UITheme.label("Seu piloto: %s" % GameState.player_name(), 26, UITheme.ACCENT_2))
+	v.add_child(UITheme.label(tr("Seu piloto: %s") % tr(GameState.player_name()), 26, UITheme.ACCENT_2))
 	v.add_child(UITheme.label("Para trocar o nome, vá na Garagem.", 18, UITheme.MUTED))
 
 	v.add_child(UITheme.label("REDE LOCAL / POR IP", 24, UITheme.ACCENT_2, true))
@@ -117,9 +117,9 @@ func _build_out(root: Control) -> void:
 	_status.custom_minimum_size = Vector2(660, 0)
 	v.add_child(_status)
 
-	var help := UITheme.label("Na mesma rede (Wi-Fi ou cabo), use o IP que aparece para quem criou a sala.\n"
+	var help := UITheme.label(tr("Na mesma rede (Wi-Fi ou cabo), use o IP que aparece para quem criou a sala.\n"
 		+ "Amigos longe? Usem o Hamachi, o Radmin VPN ou o ZeroTier e digitem o IP mostrado pelo programa.\n"
-		+ "Quem cria a sala pode precisar liberar o jogo no Firewall do Windows (porta UDP %d)." % Net.PORT, 18, UITheme.MUTED)
+		+ "Quem cria a sala pode precisar liberar o jogo no Firewall do Windows (porta UDP %d).") % Net.PORT, 18, UITheme.MUTED)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(660, 0)
 	v.add_child(help)
@@ -187,9 +187,9 @@ func _list_rooms() -> void:
 	for r: Dictionary in rooms:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 12)
-		var track: String = TrackCatalog.get_def(r.track).name if TrackCatalog.exists(r.track) else "?"
+		var track: String = tr(TrackCatalog.get_def(r.track).name) if TrackCatalog.exists(r.track) else "?"
 		var full: bool = int(r.players) >= Net.MAX_PLAYERS
-		var info := "Sala de %s  ·  %s  ·  %d/%d%s" % [r.host, track, r.players, Net.MAX_PLAYERS, "  ·  correndo" if r.racing else ""]
+		var info := tr("Sala de %s") % r.host + "  ·  %s  ·  %d/%d%s" % [track, r.players, Net.MAX_PLAYERS, "  ·  " + tr("correndo") if r.racing else ""]
 		var l := UITheme.label(info, 20, UITheme.MUTED if r.racing or full else UITheme.TEXT)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.clip_text = true
@@ -317,7 +317,7 @@ func _build_room(root: Control) -> void:
 	_row(grid, "Traçado", _mirror)
 	_laps = OptionButton.new()
 	for n in [1, 2, 3, 4, 5]:
-		_laps.add_item("%d volta%s" % [n, "s" if n > 1 else ""])
+		_laps.add_item(UITheme.laps_text(n))
 	_laps.item_selected.connect(func(i: int) -> void: Net.set_settings({"laps": i + 1}))
 	_row(grid, "Voltas", _laps)
 	_cls = OptionButton.new()
@@ -381,16 +381,16 @@ func _refresh_out() -> void:
 
 func _refresh_room() -> void:
 	var host := Net.is_host()
-	_players_title.text = "PILOTOS  %d/%d" % [Net.players.size(), Net.MAX_PLAYERS]
+	_players_title.text = tr("PILOTOS  %d/%d") % [Net.players.size(), Net.MAX_PLAYERS]
 	for c in _players_box.get_children():
 		c.queue_free()
 	var ids := Net.players.keys()
 	ids.sort()
 	for id: int in ids:
-		var text: String = Net.players[id].name + ("  (anfitrião)" if id == 1 else "")
+		var text: String = tr(Net.players[id].name) + ("  " + tr("(anfitrião)") if id == 1 else "")
 		_players_box.add_child(UITheme.label(text, 22, UITheme.ACCENT_2 if id == Net.my_id() else UITheme.TEXT))
 	var addrs := ", ".join(Net.local_addresses())
-	_my_ip.text = "Seu IP para os amigos:\n%s  (porta %d)" % [addrs if addrs != "" else "não encontrado", Net.PORT]
+	_my_ip.text = tr("Seu IP para os amigos:\n%s  (porta %d)") % [addrs if addrs != "" else tr("não encontrado"), Net.PORT]
 	if Net.is_epic():
 		_my_ip.text = "Sala online: seus amigos a encontram em Salas online, no menu Multijogador."
 	_my_ip.visible = host
@@ -402,7 +402,7 @@ func _refresh_room() -> void:
 			_preview.set_track(tid)
 		var def := TrackCatalog.get_def(tid)
 		var theme_label: String = TrackThemes.THEMES[def.theme].label
-		_track_info.text = "%s  ·  %s  ·  %d m" % [def.name, theme_label, int(TrackPreview.track_length(tid))]
+		_track_info.text = "%s  ·  %s  ·  %d m" % [tr(def.name), tr(theme_label), int(TrackPreview.track_length(tid))]
 		(_track_buttons[TrackCatalog.base_id(tid)] as Button).button_pressed = true
 		_mirror.select(1 if TrackCatalog.is_mirrored(tid) else 0)
 	_laps.select(clampi(int(s.laps) - 1, 0, 4))

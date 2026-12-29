@@ -167,6 +167,10 @@ static func label(text: String, size := 22, color := TEXT, title := false, outli
 	return l
 
 
+static func laps_text(n: int) -> String:
+	return str(TranslationServer.translate("1 volta")) if n == 1 else str(TranslationServer.translate("%d voltas")) % n
+
+
 static func format_time(t: float) -> String:
 	if t == INF or t < 0.0:
 		return "--:--.--"

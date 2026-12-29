@@ -271,7 +271,7 @@ func _layout() -> void:
 func _hint_text() -> String:
 	match InputSetup.last_device:
 		"pad":
-			return "%s avança   %s pula" % [InputSetup.pad_label("b:0"), InputSetup.pad_label("b:1")]
+			return tr("%s avança   %s pula") % [InputSetup.pad_label("b:0"), InputSetup.pad_label("b:1")]
 		"touch":
 			return "Toque para avançar"
 	return "Clique ou Enter para avançar   Esc para pular"

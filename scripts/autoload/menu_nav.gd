@@ -49,15 +49,15 @@ func _refresh() -> void:
 	if not show:
 		return
 	var s := get_tree().current_scene
-	var parts: Array[String] = ["%s Selecionar" % InputSetup.pad_label("b:0")]
+	var parts: Array[String] = [tr("%s Selecionar") % InputSetup.pad_label("b:0")]
 	# Na corrida, B só fecha a pausa (no placar e nos resultados não há "voltar").
 	if not (s is RaceManager) or get_tree().paused:
-		parts.append("%s Voltar" % InputSetup.pad_label("b:1"))
+		parts.append(tr("%s Voltar") % InputSetup.pad_label("b:1"))
 	if s and "nav_hints" in s:
 		for h: String in s.get("nav_hints"):
-			parts.append(h)
+			parts.append(tr(h))
 	elif _find_tabs() != null:
-		parts.append("LB/RB Abas")
+		parts.append(tr("LB/RB Abas"))
 	_label.text = "   ".join(parts)
 	_place_bar.call_deferred()
 

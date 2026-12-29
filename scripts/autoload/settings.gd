@@ -12,6 +12,8 @@ const WINDOW_MODES := ["Janela", "Tela cheia", "Tela cheia exclusiva"]
 const QUALITY_NAMES := ["Baixa", "Média", "Alta", "Ultra"]
 const FPS_LIMITS := [0, 30, 60, 120, 144, 240]
 const CAMERA_NAMES := ["Perto", "Normal", "Longe"]
+## Os textos do código são em português; as traduções ficam em assets/i18n/textos.csv.
+const LANGUAGES := {"pt": "Português", "en": "English", "de": "Deutsch", "es": "Español", "ru": "Русский", "zh": "简体中文"}
 const REBINDABLE := {
 	"accelerate": "Acelerar", "brake": "Frear / ré", "steer_left": "Virar à esquerda",
 	"steer_right": "Virar à direita", "drift": "Drift", "use_item": "Usar item",
@@ -23,7 +25,7 @@ var data := {
 	"quality": {"preset": 2},
 	"audio": {"master": 0.9, "music": 0.7, "sfx": 0.9, "engine": 0.75, "engine_sound": "kart"},
 	"gameplay": {"camera": 1, "minimap": true, "show_fps": false, "speed_unit": "kmh", "standings": true,
-		"vibration": true, "deadzone": 0.25, "touch_steer": 0, "touch_opacity": 0.55, "touch_auto_gas": true},
+		"vibration": true, "deadzone": 0.25, "touch_steer": 0, "touch_opacity": 0.55, "touch_auto_gas": true, "language": ""},
 	"controls": {},
 	"controls_pad": {},
 	"meta": {"mobile_profile": 0},
@@ -37,6 +39,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_ensure_buses()
 	_load()
+	_apply("gameplay", "language") # já, para a primeira tela montar as frases no idioma certo
 	_apply_mobile_defaults()
 	_build_fps_overlay()
 	apply_all.call_deferred()
@@ -96,6 +99,14 @@ func _apply_mobile_defaults() -> void:
 	save()
 
 
+## Idioma escolhido nas opções; sem escolha, o do aparelho (inglês se não houver tradução).
+func language() -> String:
+	for l: String in [str(data.gameplay.language), OS.get_locale_language()]:
+		if LANGUAGES.has(l):
+			return l
+	return "en"
+
+
 func view_distance() -> float:
 	return 0.55 if is_mobile() else 1.0
 
@@ -139,6 +150,8 @@ func _apply(section: String, key: String) -> void:
 					AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(float(v), 0.0001)))
 					AudioServer.set_bus_mute(idx, float(v) <= 0.001)
 		"gameplay":
+			if key == "language":
+				TranslationServer.set_locale("zh_CN" if language() == "zh" else language()) # a região define a fonte chinesa do sistema
 			if key == "deadzone":
 				_apply_controls()
 			if key == "show_fps" and _fps_layer:

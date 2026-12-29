@@ -144,11 +144,11 @@ func _build() -> void:
 	var sub := ""
 	if GameState.is_career():
 		var cup := TrackCatalog.get_cup(GameState.career.cup)
-		sub = "%s · Corrida %d/%d · %s" % [cup.name, GameState.career.race + 1, cup.tracks.size(), GameState.current_class().name]
+		sub = tr("%s · Corrida %d/%d · %s") % [tr(cup.name), GameState.career.race + 1, cup.tracks.size(), GameState.current_class().name]
 	else:
-		sub = "%s · %d volta%s" % [GameState.current_class().name, race.laps, "s" if race.laps > 1 else ""]
+		sub = "%s · %s" % [GameState.current_class().name, UITheme.laps_text(race.laps)]
 	_track_title.text = "%s
-%s" % [def.name, sub]
+%s" % [tr(def.name), sub]
 	_track_title.label_settings.line_spacing = -6
 
 	_message = UITheme.label("", 120, UITheme.ACCENT_2, true, 18)
@@ -174,9 +174,9 @@ func _build() -> void:
 			c.visible = false
 		_best_lap = race.ghost.best_time
 		if _best_lap < INF:
-			_best.text = "RECORDE %s" % UITheme.format_time(_best_lap)
-		sub = "Contra o relógio · " + sub
-		_track_title.text = "%s\n%s" % [def.name, sub]
+			_best.text = tr("RECORDE %s") % UITheme.format_time(_best_lap)
+		sub = tr("Contra o relógio") + " · " + sub
+		_track_title.text = "%s\n%s" % [tr(def.name), sub]
 
 	_touch = TouchControls.new()
 	_root.add_child(_touch)
@@ -191,9 +191,9 @@ func _process(_delta: float) -> void:
 		return
 	var p := race.player
 	var n := race.karts.size()
-	_place.text = "%dº" % p.place
+	_place.text = tr("%dº") % p.place
 	_place_total.text = "/%d" % n
-	_lap.text = "VOLTA %d/%d" % [clampi(p.lap + 1, 1, race.laps), race.laps]
+	_lap.text = tr("VOLTA %d/%d") % [clampi(p.lap + 1, 1, race.laps), race.laps]
 	_time.text = UITheme.format_time(race.race_time if race.started else 0.0)
 	if p.finished:
 		_time.text = UITheme.format_time(p.finish_time)
@@ -242,8 +242,8 @@ func _update_help(kind: String) -> void:
 		return
 	_help.visible = true
 	var p := func(a: String) -> String: return InputSetup.prompt(a)
-	var steer := "Analógico E" if kind == "pad" else "%s/%s" % [p.call("steer_left"), p.call("steer_right")]
-	_help.text = "%s acelerar · %s frear · %s virar · %s drift · %s item · %s olhar atrás · %s reaparecer · %s pausa" % [
+	var steer := tr("Analógico E") if kind == "pad" else "%s/%s" % [p.call("steer_left"), p.call("steer_right")]
+	_help.text = tr("%s acelerar · %s frear · %s virar · %s drift · %s item · %s olhar atrás · %s reaparecer · %s pausa") % [
 		p.call("accelerate"), p.call("brake"), steer, p.call("drift"), p.call("use_item"),
 		p.call("look_back"), p.call("respawn"), p.call("pause")]
 
@@ -256,7 +256,7 @@ func _update_standings() -> void:
 	for i in order.size():
 		var k: Kart = order[i]
 		var l: Label = _standings.get_child(i)
-		l.text = "%d  %s" % [k.place, k.driver_name]
+		l.text = "%d  %s" % [k.place, tr(k.driver_name)]
 		l.label_settings.font_color = UITheme.ACCENT_2 if k == race.player else Color(1, 1, 1, 0.8)
 
 
@@ -278,12 +278,12 @@ func _on_lap(k: Kart, lap: int) -> void:
 	if lap == race.laps:
 		_flash("VOLTA FINAL!", UITheme.ACCENT_2, 1.6)
 	elif lap > 1:
-		_flash("VOLTA %d" % lap, UITheme.TEXT, 1.2)
+		_flash(tr("VOLTA %d") % lap, UITheme.TEXT, 1.2)
 
 
 ## Tempo da volta que acabou e a diferença para a melhor (verde = mais rápida); depois volta a mostrar a melhor.
 func _show_lap_time(t: float) -> void:
-	var text := "VOLTA %s" % UITheme.format_time(t)
+	var text := tr("VOLTA %s") % UITheme.format_time(t)
 	var color := UITheme.TEXT
 	if _best_lap < INF:
 		var d := t - _best_lap
@@ -292,7 +292,7 @@ func _show_lap_time(t: float) -> void:
 	_best_lap = minf(_best_lap, t)
 	_best.text = text
 	_best.label_settings.font_color = color
-	var best_text := "MELHOR VOLTA %s" % UITheme.format_time(_best_lap)
+	var best_text := tr("MELHOR VOLTA %s") % UITheme.format_time(_best_lap)
 	get_tree().create_timer(4.0).timeout.connect(func() -> void:
 		if is_instance_valid(_best) and _best.text == text:
 			_best.text = best_text
@@ -385,7 +385,7 @@ func _on_player_finished(k: Kart) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var place := 1 + race.karts.filter(func(o: Kart) -> bool: return o != k and o.finished and o.finish_time <= k.finish_time).size()
-	var sub := UITheme.label("Você chegou em %dº  ·  %s" % [place, UITheme.format_time(k.finish_time)], 26, UITheme.TEXT, true, 6)
+	var sub := UITheme.label(tr("Você chegou em %dº  ·  %s") % [place, UITheme.format_time(k.finish_time)], 26, UITheme.TEXT, true, 6)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	_live_grid = GridContainer.new()
@@ -420,9 +420,9 @@ func _refresh_live() -> void:
 		_live_grid.add_child(UITheme.label(h, 18, UITheme.MUTED))
 	for k: Kart in order:
 		var c := UITheme.ACCENT_2 if k == race.player else (UITheme.TEXT if k.finished else UITheme.MUTED)
-		_live_grid.add_child(UITheme.label("%dº" % k.place, 24, c, true))
+		_live_grid.add_child(UITheme.label(tr("%dº") % k.place, 24, c, true))
 		_live_grid.add_child(UITheme.label(k.driver_name, 24, c))
-		_live_grid.add_child(UITheme.label(UITheme.format_time(k.finish_time) if k.finished else "volta %d/%d…" % [mini(k.lap + 1, race.laps), race.laps], 24, c))
+		_live_grid.add_child(UITheme.label(UITheme.format_time(k.finish_time) if k.finished else tr("volta %d/%d…") % [mini(k.lap + 1, race.laps), race.laps], 24, c))
 
 
 func _on_finished(results: Array) -> void:
@@ -449,9 +449,9 @@ func _on_finished(results: Array) -> void:
 	for r: Dictionary in results:
 		if r.is_player:
 			player_place = r.place
-	var heading := "%dº LUGAR!" % player_place if player_place <= 3 else "RESULTADO"
+	var heading := tr("%dº LUGAR!") % player_place if player_place <= 3 else "RESULTADO"
 	if race.ghost:
-		heading = "RECORDE  %s" % UITheme.format_time(race.ghost.best_time)
+		heading = tr("RECORDE %s") % UITheme.format_time(race.ghost.best_time)
 	var title := UITheme.label(heading, 56, UITheme.ACCENT_2, true, 8)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
@@ -466,7 +466,7 @@ func _on_finished(results: Array) -> void:
 		grid.add_child(UITheme.label(h, 18, UITheme.MUTED))
 	for r: Dictionary in results:
 		var c := UITheme.ACCENT_2 if r.is_player else UITheme.TEXT
-		grid.add_child(UITheme.label("%dº" % r.place, 24, c, true))
+		grid.add_child(UITheme.label(tr("%dº") % r.place, 24, c, true))
 		grid.add_child(UITheme.label(r.name, 24, c))
 		grid.add_child(UITheme.label(UITheme.format_time(r.time), 24, c))
 		grid.add_child(UITheme.label(UITheme.format_time(r.best_lap), 24, c))
@@ -480,21 +480,21 @@ func _on_finished(results: Array) -> void:
 		sv.add_theme_constant_override("separation", 4)
 		sp.add_child(sv)
 		var cup := TrackCatalog.get_cup(GameState.career.cup)
-		sv.add_child(UITheme.label(cup.name.to_upper(), 30, cup.color, true))
-		sv.add_child(UITheme.label("Classificação após %d/%d" % [GameState.career.race + 1, cup.tracks.size()], 18, UITheme.MUTED))
+		sv.add_child(UITheme.label(tr(cup.name).to_upper(), 30, cup.color, true))
+		sv.add_child(UITheme.label(tr("Classificação após %d/%d") % [GameState.career.race + 1, cup.tracks.size()], 18, UITheme.MUTED))
 		var standings := GameState.cup_standings()
 		for i in standings.size():
 			var st: Dictionary = standings[i]
 			var hb := HBoxContainer.new()
 			var c2 := UITheme.ACCENT_2 if st.is_player else UITheme.TEXT
-			var nm := UITheme.label("%d  %s" % [i + 1, st.name], 22, c2)
+			var nm := UITheme.label("%d  %s" % [i + 1, tr(st.name)], 22, c2)
 			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(nm)
 			hb.add_child(UITheme.label(str(st.points), 22, c2, true))
 			sv.add_child(hb)
 	for id in race.new_challenges:
 		var ch: Dictionary = Challenges.LIST[id]
-		var cl := UITheme.label("DESAFIO “%s”: %s liberado na garagem!" % [ch.name, preload("res://scripts/ui/career_menu.gd").reward_name(ch.reward)],
+		var cl := UITheme.label(tr("DESAFIO “%s”: %s liberado na garagem!") % [tr(ch.name), preload("res://scripts/ui/career_menu.gd").reward_name(ch.reward)],
 			20, Color(0.5, 1.0, 0.6), true, 4)
 		cl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(cl)

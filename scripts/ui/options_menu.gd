@@ -130,6 +130,10 @@ func _slider(grid: GridContainer, text: String, current: float, min_v: float, ma
 
 func _build_video() -> void:
 	var g := _page("Vídeo")
+	var langs: Array = Settings.LANGUAGES.keys()
+	_option(g, "Idioma / Language", Settings.LANGUAGES.values(), langs.find(Settings.language()), func(i: int) -> void:
+		Settings.set_value("gameplay", "language", langs[i])
+		_refresh_binds())
 	if not Settings.is_mobile(): # no celular o jogo sempre ocupa a tela toda, sincronizado com ela
 		_option(g, "Modo de tela", Settings.WINDOW_MODES, int(Settings.get_value("video", "window_mode", 0)),
 			func(i: int) -> void: Settings.set_value("video", "window_mode", i))
@@ -153,10 +157,10 @@ func _build_graphics() -> void:
 	var g := _page("Gráficos")
 	_option(g, "Qualidade gráfica", Settings.QUALITY_NAMES, Settings.quality(),
 		func(i: int) -> void: Settings.set_value("quality", "preset", i))
-	var presets := "Baixa: sem MSAA/SSAO, sombras curtas, menos vegetação.\nMédia: SSAO e brilho, FXAA.\nAlta: MSAA 2x, sombras 4K (padrão).\nUltra: MSAA 4x, sombras longas e suaves, mais vegetação."
+	var presets := "Baixa: sem MSAA/SSAO, sombras curtas, menos vegetação.\nMédia: SSAO e brilho, FXAA.\nAlta: MSAA 2x, sombras 4K (padrão).\nUltra: MSAA 4x, sombras longas e suaves, mais vegetação.\n\nMudanças de vegetação e sombras valem a partir da próxima corrida."
 	if Settings.is_mobile(): # o celular não tem MSAA nem SSAO (ver Settings._apply_quality)
-		presets = "Baixa: sombras curtas, pouca vegetação (padrão).\nMédia: sombras um pouco mais longas, mais vegetação.\nAlta: brilho, sombras mais nítidas, clima (neve, folhas, brasas).\nUltra: antisserrilhado SMAA, sombras longas, mais vegetação."
-	var info := UITheme.label(presets + "\n\nMudanças de vegetação e sombras valem a partir da próxima corrida.", 18, UITheme.MUTED)
+		presets = "Baixa: sombras curtas, pouca vegetação (padrão).\nMédia: sombras um pouco mais longas, mais vegetação.\nAlta: brilho, sombras mais nítidas, clima (neve, folhas, brasas).\nUltra: antisserrilhado SMAA, sombras longas, mais vegetação.\n\nMudanças de vegetação e sombras valem a partir da próxima corrida."
+	var info := UITheme.label(presets, 18, UITheme.MUTED)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.custom_minimum_size = Vector2(300, 0)
 	g.add_child(Control.new())
@@ -235,7 +239,7 @@ func _build_controls() -> void:
 	g.add_child(UITheme.label("Ação", 18, UITheme.MUTED))
 	if keys:
 		g.add_child(UITheme.label("Teclado", 18, UITheme.MUTED))
-	g.add_child(UITheme.label("Controle", 18, UITheme.MUTED))
+	g.add_child(UITheme.label("Joystick", 18, UITheme.MUTED))
 	for action: String in Settings.REBINDABLE:
 		_label(g, Settings.REBINDABLE[action])
 		if keys:
@@ -278,7 +282,7 @@ func _start_rebind(action: String, pad: bool) -> void:
 	_wait_started = Time.get_ticks_msec()
 	_refresh_binds()
 	if pad:
-		(_pad_buttons[action] as Button).text = "Aperte um botão… (%ds)" % ceili(REBIND_TIMEOUT)
+		(_pad_buttons[action] as Button).text = tr("Aperte um botão… (%ds)") % ceili(REBIND_TIMEOUT)
 	else:
 		(_bind_buttons[action] as Button).text = "Pressione uma tecla… (Esc cancela)"
 
@@ -292,7 +296,7 @@ func _process(_delta: float) -> void:
 	if left <= 0.0:
 		_finish_rebind()
 	elif _waiting_pad:
-		(_pad_buttons[_waiting_action] as Button).text = "Aperte um botão… (%ds)" % ceili(left)
+		(_pad_buttons[_waiting_action] as Button).text = tr("Aperte um botão… (%ds)") % ceili(left)
 
 
 func _finish_rebind() -> void:

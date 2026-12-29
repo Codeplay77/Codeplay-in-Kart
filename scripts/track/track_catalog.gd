@@ -101,7 +101,7 @@ static func get_def(track_id: String) -> Dictionary:
 	var def: Dictionary = TRACKS.get(base_id(track_id), TRACKS.sunset_valley)
 	if is_mirrored(track_id):
 		def = def.duplicate()
-		def.name += " (espelhada)"
+		def.name = str(TranslationServer.translate("%s (espelhada)")) % TranslationServer.translate(def.name)
 	return def
 
 

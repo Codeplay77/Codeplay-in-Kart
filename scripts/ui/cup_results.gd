@@ -117,7 +117,7 @@ func _build_ui() -> void:
 	layer.add_child(root)
 	var cup: Dictionary = _result.cup
 	var place: int = _result.place
-	var head := UITheme.label(cup.name.to_upper(), 48, cup.color, true, 10)
+	var head := UITheme.label(tr(cup.name).to_upper(), 48, cup.color, true, 10)
 	head.position = Vector2(48, 24)
 	root.add_child(head)
 	var verdict := ""
@@ -129,7 +129,7 @@ func _build_ui() -> void:
 		3:
 			verdict = "3º lugar — Troféu de bronze"
 		_:
-			verdict = "%dº lugar — sem troféu desta vez" % place
+			verdict = tr("%dº lugar — sem troféu desta vez") % place
 	var vl := UITheme.label(verdict, 34, UITheme.TEXT, true, 8)
 	vl.position = Vector2(52, 90)
 	root.add_child(vl)
@@ -148,10 +148,10 @@ func _build_ui() -> void:
 		var st: Dictionary = standings[i]
 		var hb := HBoxContainer.new()
 		var c := UITheme.ACCENT_2 if st.is_player else UITheme.TEXT
-		var nl := UITheme.label("%d  %s" % [i + 1, st.name], 21, c)
+		var nl := UITheme.label("%d  %s" % [i + 1, tr(st.name)], 21, c)
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.add_child(nl)
-		hb.add_child(UITheme.label("%d pts" % st.points, 21, c, true))
+		hb.add_child(UITheme.label(tr("%d pts") % st.points, 21, c, true))
 		v.add_child(hb)
 
 	var bottom := VBoxContainer.new()
@@ -164,10 +164,10 @@ func _build_ui() -> void:
 		var names := []
 		for u: String in unlocks:
 			names.append(preload("res://scripts/ui/career_menu.gd").reward_name(u))
-		bottom.add_child(UITheme.label("NOVAS PEÇAS NA GARAGEM: " + ", ".join(names), 24, Color(0.5, 1.0, 0.6), true, 8))
+		bottom.add_child(UITheme.label(tr("NOVAS PEÇAS NA GARAGEM: %s") % ", ".join(names), 24, Color(0.5, 1.0, 0.6), true, 8))
 		var idx := TrackCatalog.CUPS.find(cup)
 		if idx >= 0 and idx < TrackCatalog.CUPS.size() - 1:
-			bottom.add_child(UITheme.label("%s liberada!" % TrackCatalog.CUPS[idx + 1].name, 22, TrackCatalog.CUPS[idx + 1].color, true, 6))
+			bottom.add_child(UITheme.label(tr("%s liberada!") % tr(TrackCatalog.CUPS[idx + 1].name), 22, TrackCatalog.CUPS[idx + 1].color, true, 6))
 	var outro := Story.outro(cup.id, int(_result.trophy), GameState.progress.story)
 	if Story.OUTRO.get(cup.id, "") == "final" and int(_result.trophy) > 1 and not "final" in GameState.progress.story:
 		bottom.add_child(UITheme.label("Só o ouro fecha a temporada. Tente de novo para ver o final.", 22, UITheme.ACCENT_2, true, 6))

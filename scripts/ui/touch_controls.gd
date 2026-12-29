@@ -193,7 +193,7 @@ func _draw() -> void:
 			fill = Color(1.0, 0.75, 0.2, a * (0.7 if on else 0.35))
 		draw_circle(c, r, fill)
 		draw_arc(c, r, 0.0, TAU, 48, Color(1, 1, 1, a), 3.0, true)
-		var label: String = b[2]
+		var label := tr(b[2])
 		var fs := int(clampf(r * 0.42, 20.0, 34.0)) if label.length() > 2 else int(r * 0.7)
 		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var pos := c + Vector2(-tw * 0.5, fs * 0.35)

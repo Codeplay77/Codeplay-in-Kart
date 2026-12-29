@@ -149,12 +149,18 @@ static func pad_defaults(action: String) -> Array[String]:
 	return out
 
 
+static func _name(names: Dictionary, key: Variant, fallback: String, number: String) -> String:
+	if names.has(key):
+		return TranslationServer.translate(names[key])
+	return str(TranslationServer.translate(fallback)) % number
+
+
 static func pad_label(code: String) -> String:
 	var parts := code.split(":")
 	if parts.size() >= 2 and parts[0] == "b":
-		return PAD_BUTTON_NAMES.get(int(parts[1]), "Botão %s" % parts[1])
+		return _name(PAD_BUTTON_NAMES, int(parts[1]), "Botão %s", parts[1])
 	if parts.size() == 3:
-		return PAD_AXIS_NAMES.get("%s:%s" % [parts[1], parts[2]], "Eixo %s" % parts[1])
+		return _name(PAD_AXIS_NAMES, "%s:%s" % [parts[1], parts[2]], "Eixo %s", parts[1])
 	return "?"
 
 
