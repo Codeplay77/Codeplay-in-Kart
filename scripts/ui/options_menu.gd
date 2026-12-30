@@ -187,6 +187,39 @@ func _build_audio() -> void:
 		labels.append(EngineAudio.ENGINE_SETS[id].label)
 	_option(g, "Som do motor", labels, maxi(ids.find(str(Settings.get_value("audio", "engine_sound", EngineAudio.DEFAULT_SET))), 0),
 		func(i: int) -> void: Settings.set_value("audio", "engine_sound", ids[i]))
+	_label(g, "Suas músicas")
+	var choose := Button.new()
+	choose.custom_minimum_size = Vector2(380, 46)
+	g.add_child(choose)
+	g.add_child(Control.new())
+	var below := VBoxContainer.new()
+	g.add_child(below)
+	var clear := Button.new()
+	clear.text = "Voltar às músicas do jogo"
+	clear.custom_minimum_size = Vector2(380, 46)
+	below.add_child(clear)
+	var info := UITheme.label("", 18, UITheme.MUTED)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size = Vector2(380, 0)
+	below.add_child(info)
+	var refresh := func(found: bool) -> void:
+		var count := Music.user_count()
+		choose.text = "Escolher pasta…" if count == 0 else tr("Trocar pasta… (%d)") % count
+		clear.visible = count > 0
+		info.text = "As MP3 e OGG da pasta (até 30 MB cada) tocam no lugar das músicas do jogo, nos menus e nas corridas." if found \
+			else "Nenhuma MP3 ou OGG nessa pasta. As subpastas não entram."
+	refresh.call(true)
+	var dialog := FileDialog.new()
+	dialog.use_native_dialog = true
+	dialog.access = FileDialog.ACCESS_FILESYSTEM
+	dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
+	add_child(dialog)
+	choose.pressed.connect(dialog.popup_centered.bind(Vector2i(1000, 700)))
+	dialog.dir_selected.connect(func(folder: String) -> void: refresh.call(Music.set_user_folder(folder)))
+	clear.pressed.connect(func() -> void:
+		Music.clear_user_folder()
+		refresh.call(true)
+		choose.grab_focus())
 
 
 func _build_gameplay() -> void:

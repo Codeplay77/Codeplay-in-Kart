@@ -21,11 +21,15 @@ const JINGLE_WIN := "jingle_finish_win.ogg"
 const JINGLE_GOOD := "jingle_finish_good.ogg"
 const JINGLE_LOSE := "jingle_finish_lose.ogg"
 const FADE := 1.2
+const USER_MAX_BYTES := 30 * 1024 * 1024
+const USER_GAIN_DB := -10.0 # shortcut: ganho fixo (música comercial tem uns -10 LUFS; o jogo usa -20), medir cada uma se o volume variar demais
 
 var _players: Array[AudioStreamPlayer] = []
 var _active := 0
 var _current := ""
 var _tween: Tween
+## Músicas da pasta escolhida pelo jogador. Havendo alguma, elas tocam nos menus e nas corridas.
+var _user_files := PackedStringArray()
 
 
 func _ready() -> void:
@@ -34,17 +38,23 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Music"
 		p.volume_db = -80.0
+		p.finished.connect(_on_finished.bind(p))
 		add_child(p)
 		_players.append(p)
+	_user_files = _list_folder(str(Settings.get_value("audio", "music_folder", "")))
 
 
 func play_menu() -> void:
+	if _play_user():
+		return
 	if _current in MENU and _players[_active].playing:
 		return
 	_play(_pick(MENU, randi()))
 
 
 func play_race(track_id: String) -> void:
+	if _play_user():
+		return
 	var theme_id: String = TrackCatalog.get_def(track_id).get("theme", "")
 	var list: Array[String] = []
 	list.assign(RACE_BY_THEME.get(theme_id, RACE))
@@ -82,6 +92,122 @@ func stop(fade := FADE) -> void:
 	_fade_out(fade)
 
 
+func user_count() -> int:
+	return _user_files.size()
+
+
+## Sem nenhuma música na pasta, mantém a escolha anterior e devolve false.
+func set_user_folder(folder: String) -> bool:
+	var files := _list_folder(folder)
+	if files.is_empty():
+		return false
+	_keep_access(folder, true)
+	_change_folder(folder, files)
+	return true
+
+
+func clear_user_folder() -> void:
+	_change_folder("", PackedStringArray())
+
+
+func _change_folder(folder: String, files: PackedStringArray) -> void:
+	var old := str(Settings.get_value("audio", "music_folder", ""))
+	if old != folder:
+		_keep_access(old, false)
+	Settings.set_value("audio", "music_folder", folder)
+	_user_files = files
+	play_menu()
+
+
+## No Android, sem isso a permissão da pasta acaba quando o jogo fecha.
+func _keep_access(folder: String, keep: bool) -> void:
+	if folder.begins_with("content://"):
+		Engine.get_singleton("AndroidRuntime").updatePersistableUriPermission(folder, keep)
+
+
+func _play_user() -> bool:
+	if _user_files.is_empty():
+		return false
+	if not _current in _user_files: # senão, a música atual segue do menu para a corrida
+		_next_user()
+	return true
+
+
+func _next_user() -> void:
+	var last := _current
+	while not _user_files.is_empty():
+		var options := _user_files.duplicate()
+		if options.size() > 1:
+			options.erase(last)
+		var path := options[randi() % options.size()]
+		_current = path
+		# Abrir um MP3 lê o arquivo inteiro: fora da thread principal, para não travar a corrida.
+		var stream: AudioStream = await _in_thread(_read_user.bind(path))
+		if _current != path:
+			return
+		if stream:
+			_start(stream, USER_GAIN_DB)
+			return
+		_user_files.erase(path) # apagada, grande demais ou inválida: tenta outra
+	_play(_pick(RACE, randi()))
+
+
+func _on_finished(player: AudioStreamPlayer) -> void:
+	if player == _players[_active] and _current in _user_files:
+		_next_user()
+
+
+func _in_thread(job: Callable) -> Variant:
+	var result := []
+	var id := WorkerThreadPool.add_task(func() -> void: result.append(job.call()))
+	while not WorkerThreadPool.is_task_completed(id):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(id)
+	return result[0]
+
+
+static func _list_folder(folder: String) -> PackedStringArray:
+	var files := PackedStringArray()
+	if folder.begins_with("content://"): # pasta do Android: o DirAccess não abre, só o ContentResolver
+		var documents := folder + "/document/"
+		var uri: Variant = JavaClassWrapper.wrap("android.net.Uri").parse(documents + folder.get_slice("/tree/", 1) + "/children")
+		var resolver: Variant = Engine.get_singleton("AndroidRuntime").getApplicationContext().getContentResolver()
+		var cursor: Variant = resolver.query(uri, PackedStringArray(["document_id", "_display_name"]), "", PackedStringArray(), "")
+		while cursor and cursor.moveToNext():
+			if _is_music(str(cursor.getString(1))):
+				files.append(documents + str(cursor.getString(0)).uri_encode())
+		if cursor:
+			cursor.close()
+	elif DirAccess.dir_exists_absolute(folder):
+		for file in DirAccess.get_files_at(folder):
+			if _is_music(file):
+				files.append(folder.path_join(file))
+	return files
+
+
+static func _is_music(file: String) -> bool:
+	return file.get_extension().to_lower() in ["mp3", "ogg"]
+
+
+static func _read_user(path: String) -> AudioStream:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null or file.get_length() > USER_MAX_BYTES:
+		return null
+	return _decode(file.get_buffer(file.get_length()))
+
+
+## Decide pelo conteúdo: a extensão pode estar errada.
+static func _decode(bytes: PackedByteArray) -> AudioStream:
+	if bytes.size() < 4:
+		return null
+	var stream: AudioStream = null
+	if bytes.slice(0, 4).get_string_from_ascii() == "OggS":
+		stream = AudioStreamOggVorbis.load_from_buffer(bytes)
+	elif bytes.slice(0, 3).get_string_from_ascii() == "ID3" or (bytes[0] == 0xFF and bytes[1] & 0xE0 == 0xE0):
+		stream = AudioStreamMP3.load_from_buffer(bytes)
+	return stream if stream and stream.get_length() > 0.0 else null
+
+
 func _pick(list: Array[String], seed_value: int) -> String:
 	var valid: Array[String] = []
 	for f in list:
@@ -107,6 +233,10 @@ func _play(file: String, loop := true) -> void:
 		stream = stream.duplicate()
 		(stream as AudioStreamMP3).loop = loop
 	_current = file
+	_start(stream, float(LEVELS.GAIN_DB.get(file, MIX_TRIM_DB)))
+
+
+func _start(stream: AudioStream, gain_db: float) -> void:
 	var old := _players[_active]
 	_active = 1 - _active
 	var p := _players[_active]
@@ -115,7 +245,7 @@ func _play(file: String, loop := true) -> void:
 	p.play()
 	if _tween:
 		_tween.kill()
-	var target_gain := db_to_linear(float(LEVELS.GAIN_DB.get(file, MIX_TRIM_DB)))
+	var target_gain := db_to_linear(gain_db)
 	var old_gain := db_to_linear(old.volume_db) if old.playing else 0.0
 	# Equal-power amplitude curves avoid the deep dip caused by interpolating dB.
 	_tween = create_tween()

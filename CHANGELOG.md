@@ -3,11 +3,12 @@
 Todas as mudanças relevantes do jogo são registradas aqui.
 O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/) (`MAIOR.MENOR.CORREÇÃO`).
 
-## [1.4.0] - 2026-12-29
+## [1.4.0] - 2026-12-30
 
 ### Adicionado
 
 - **Cinco idiomas novos:** inglês, alemão, espanhol, russo e chinês simplificado, nos menus, na corrida e na história. O jogo abre no idioma do aparelho (inglês, se não houver tradução), e dá para trocar em **Opções → Vídeo → Idioma / Language**.
+- **Suas músicas** (**Opções → Áudio**): escolha uma pasta do aparelho, e as músicas MP3 e OGG dela tocam no lugar das do jogo, nos menus e nas corridas, em ordem aleatória. O jogo só lê os arquivos: não copia nem envia nada.
 
 ## [1.3.1] - 2026-12-26
 

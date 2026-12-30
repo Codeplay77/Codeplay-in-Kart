@@ -23,7 +23,7 @@ const REBINDABLE := {
 var data := {
 	"video": {"window_mode": 0, "resolution": 2, "vsync": true, "max_fps": 0, "render_scale": 1.0},
 	"quality": {"preset": 2},
-	"audio": {"master": 0.9, "music": 0.7, "sfx": 0.9, "engine": 0.75, "engine_sound": "kart"},
+	"audio": {"master": 0.9, "music": 0.7, "sfx": 0.9, "engine": 0.75, "engine_sound": "kart", "music_folder": ""},
 	"gameplay": {"camera": 1, "minimap": true, "show_fps": false, "speed_unit": "kmh", "standings": true,
 		"vibration": true, "deadzone": 0.25, "touch_steer": 0, "touch_opacity": 0.55, "touch_auto_gas": true, "language": ""},
 	"controls": {},
